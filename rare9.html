@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rare Works — Yaren Özenbaş</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#171313;--rose:#b16e77;--wine:#7b3a40;--sans:"Inter Tight","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:#fff;color:var(--ink);font-family:var(--sans);font-weight:300;-webkit-font-smoothing:antialiased;overflow:hidden}
+a{color:inherit;text-decoration:none}
+.page{position:relative;height:100vh;min-height:600px;overflow:hidden}
+.corner{position:absolute;z-index:6;font-size:10px;letter-spacing:.16em;text-transform:uppercase;line-height:1.7}
+.corner i{font-style:normal;color:var(--rose)}
+.tl{left:clamp(14px,2vw,30px);top:clamp(14px,2vw,26px)}.tr{right:clamp(14px,2vw,30px);top:clamp(14px,2vw,26px);text-align:right}
+.top{position:absolute;left:0;right:0;top:clamp(14px,2vw,26px);display:flex;justify-content:center;pointer-events:none}
+.top img{height:26px}
+.nav{position:absolute;left:clamp(14px,2vw,30px);top:clamp(60px,8vh,84px);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;z-index:6}.nav:hover{color:var(--rose)}
+.cn{position:absolute;right:clamp(14px,2vw,30px);top:clamp(60px,8vh,84px);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;z-index:6}.cn:hover{color:var(--rose)}
+/* first page: the project information */
+.intro{position:absolute;left:clamp(14px,3vw,46px);right:clamp(14px,3vw,46px);top:16vh;bottom:22vh;display:grid;grid-template-columns:minmax(260px,30vw) 1fr;gap:5vw;align-items:center}
+.txt h4{margin:0 0 6px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--rose);font-weight:400}
+.txt p{margin:0 0 20px;font-size:clamp(12px,1.7vh,15px);line-height:1.65;color:#4a4547}
+.txt .q{font-size:clamp(18px,3vh,30px);color:var(--wine);line-height:1.25;font-weight:200}
+.fac{display:flex;flex-direction:column;gap:12px;align-items:center}
+.fac img{width:100%;max-height:48vh;object-fit:contain}
+.fac .lab{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#6e686a}.fac .lab b{font-weight:400;color:var(--rose);letter-spacing:.06em;font-size:12px;text-transform:none;margin-left:8px}
+/* dock: two arrows, each opens its own page */
+#dock{position:absolute;left:0;right:0;bottom:0;z-index:20}
+.bar{display:flex;justify-content:center;gap:6vw;padding:0 0 clamp(18px,3.4vh,34px);position:relative;background:linear-gradient(#fff0,#fff 40%)}
+.tab{display:flex;align-items:center;gap:14px;padding:14px 4px;cursor:pointer;border:0;background:none;font:inherit;color:var(--ink);text-transform:uppercase;letter-spacing:.2em;font-size:12px;font-weight:300}
+.tab small{font-size:10px;color:#8a8486;letter-spacing:.16em}
+.tab .ar{display:inline-grid;place-items:center;width:38px;height:38px;border:1px solid var(--rose);border-radius:50%;color:var(--rose);transition:transform .5s cubic-bezier(.2,.7,.2,1),background .3s,color .3s}
+.tab:hover .ar,.tab.on .ar{background:var(--rose);color:#fff}
+.tab.on .ar{transform:rotate(180deg)}
+.tab.on{color:var(--rose)}
+.drawer{height:0;overflow:hidden;background:#fff;border-top:1px solid #eadcde;transition:height .65s cubic-bezier(.2,.7,.2,1)}
+.drawer.open{height:64vh}
+.dh{display:flex;justify-content:space-between;padding:16px clamp(14px,3vw,46px) 0;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#8a8486}
+.dh b{font-weight:400;color:var(--rose)}
+.strip{display:flex;gap:2.2vw;align-items:center;height:calc(64vh - 52px);padding:0 clamp(14px,3vw,46px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.pc{flex:0 0 auto;height:44vh;cursor:zoom-in;opacity:0;transform:translateY(26px);transition:opacity .6s,transform .8s cubic-bezier(.2,.7,.2,1)}
+.drawer.open .pc{opacity:1;transform:none}
+.pc img{height:100%;width:auto;display:block;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.pc.r img{box-shadow:0 16px 36px rgba(60,40,30,.14)}
+.pc:hover img{transform:scale(1.03)}
+.pc .lab{position:absolute;left:0;top:calc(100% + 10px);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#6e686a;white-space:nowrap}
+.pc{position:relative}.pc .lab b{font-weight:400;color:var(--rose);margin-left:8px;letter-spacing:.05em;text-transform:none;font-size:12px}
+.lb{position:fixed;inset:0;z-index:80;background:rgba(255,255,255,.97);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .4s;cursor:zoom-out}
+.lb.on{opacity:1;pointer-events:auto}.lb img{max-width:92vw;max-height:88vh}
+@media(max-width:800px){body{overflow:auto}.page{height:auto;overflow:visible;padding:110px 18px 150px}.intro{position:static;display:block}.fac{margin-top:30px}.top{display:none}.tl,.tr{position:absolute}.tr{display:none}.drawer.open{height:58vh}.pc{height:34vh}.strip{height:calc(58vh - 52px)}#dock{position:fixed}.bar{gap:14px}.tab{letter-spacing:.12em;font-size:11px}.tab small{display:none}}
+</style></head><body>
+<main class="page">
+ <div class="corner tl">Rare Works<br><i>Library &amp; Museum</i></div>
+ <div class="corner tr">Beyazıt · İstanbul<br><i>Graduation project 2026</i></div>
+ <div class="top"><img src="a/rare_logo.png" alt="Rare Works"></div>
+ <a class="nav" href="home.html" data-back>← All projects</a>
+ <a class="cn" href="mailto:imyarenozenbas@gmail.com" target="_blank" rel="noopener">Contact</a>
+ <section class="intro">
+  <div class="txt"><h4>Scenario</h4><p>A rare books library and museum in a historic building in Beyazıt, open to researchers, students and visitors of the old city.</p><h4>Concept</h4><p>The building and its collections hold the past, while modular displays, digital content and reversible interventions bring it into today.</p><div class="q">What if a museum could stop time?</div></div>
+  <div class="fac"><img src="a/rare_facade.png" alt="Rare Works facade"><div class="lab">The building<b>Beyazıt</b></div></div>
+ </section>
+ <div id="dock">
+  <div class="drawer" id="dr"><div class="dh"><b id="dt"></b><span>Scroll sideways · click to enlarge</span></div><div class="strip" id="st"></div></div>
+  <div class="bar">
+   <button class="tab" data-k="r"><span class="ar">↑</span>Renders<small>05</small></button>
+   <button class="tab" data-k="d"><span class="ar">↑</span>Drawings<small>03</small></button>
+  </div>
+ </div>
+</main>
+<script>
+(function(){
+var DATA={
+ r:{t:'Renders · Five rooms',l:[
+  ['a/rare_reading.jpg','05','Reading room'],['a/rare_study.jpg','06','Permanent exhibition · Study'],['a/rare_salon.jpg','07','Permanent exhibition · Salon'],['a/rare_shop.jpg','08','Museum shop'],['a/rare_cafe.jpg','09','Café']],c:'r'},
+ d:{t:'Drawings · Plan, sections, axonometric',l:[
+  ['a/rare_plan_f.png','02','Plan 1/20 · Permanent exhibition'],['a/rare_sections_f.png','03','Sections A–A · B–B'],['a/rare_axon.png','04','Living Time · glass capsules']],c:''}};
+var dock=document.getElementById('dock'),dr=document.getElementById('dr'),st=document.getElementById('st'),dt=document.getElementById('dt'),tabs=[].slice.call(document.querySelectorAll('.tab')),cur=null,tm;
+function fill(k){var D=DATA[k];dt.textContent=D.t;st.innerHTML='';st.scrollLeft=0;D.l.forEach(function(x,i){var a=document.createElement('div');a.className='pc '+D.c;a.style.transitionDelay=(.12+i*.08)+'s';a.innerHTML='<img src="'+x[0]+'" alt=""><div class="lab">'+x[1]+'<b>'+x[2]+'</b></div>';a.addEventListener('click',function(){lb.firstChild.src=x[0];lb.classList.add('on')});st.appendChild(a)})}
+function open(k){clearTimeout(tm);if(cur===k)return;
+ if(cur){dr.classList.remove('open');setTimeout(function(){fill(k);dr.classList.add('open')},260)}else{fill(k);requestAnimationFrame(function(){dr.classList.add('open')})}
+ cur=k;tabs.forEach(function(t){t.classList.toggle('on',t.dataset.k===k)})}
+function close(){clearTimeout(tm);tm=setTimeout(function(){dr.classList.remove('open');cur=null;tabs.forEach(function(t){t.classList.remove('on')})},280)}
+tabs.forEach(function(t){t.addEventListener('mouseenter',function(){open(t.dataset.k)});t.addEventListener('click',function(){cur===t.dataset.k&&dr.classList.contains('open')&&matchMedia('(hover:none)').matches?close():open(t.dataset.k)})});
+dock.addEventListener('mouseenter',function(){clearTimeout(tm)});dock.addEventListener('mouseleave',close);
+st.addEventListener('wheel',function(e){if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){st.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+var lb=document.createElement('div');lb.className='lb';lb.innerHTML='<img alt="">';document.body.appendChild(lb);
+lb.addEventListener('click',function(){lb.classList.remove('on')});addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on')});
+[].forEach.call(document.querySelectorAll('a[data-back]'),function(a){a.addEventListener('click',function(ev){if(parent!==window){ev.preventDefault();parent.postMessage({close:true},'*')}})});
+})();
+</script></body></html>

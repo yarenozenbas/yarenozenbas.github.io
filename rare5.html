@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rare Works — Yaren Özenbaş</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root{--wine:#7b3a40;--rose:#b16e77;--f:"Poppins","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:#fff;color:#2b1b1c;font-family:var(--f);font-weight:300;overflow:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.top{position:fixed;z-index:30;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:16px 28px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--wine)}
+.top a:hover{color:var(--rose)}
+.board{position:fixed;inset:48px 0 14px 0;display:flex;flex-direction:column}
+.rowA{flex:0 0 35%;margin-bottom:10px;display:grid;grid-template-columns:minmax(280px,31%) 1fr;gap:4vw;align-items:center;padding:0 28px;min-height:0}
+.sl{min-height:0}.sl .lg{height:clamp(30px,5.2vh,46px);width:auto;display:block;margin-bottom:12px}
+.sl .mm{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#8a8486;margin-bottom:12px;line-height:1.7}
+.sl h4{margin:0 0 3px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--wine);font-weight:400}
+.sl p{margin:0 0 9px;font-size:clamp(11px,1.5vh,13px);line-height:1.6;color:#4a4547}
+.sl .qq{font-size:clamp(14px,2.2vh,18px);color:var(--wine);line-height:1.35;margin-top:4px}
+.sr{height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;min-height:0}
+.sr img{max-width:100%;min-height:0;max-height:calc(100% - 28px);display:block;cursor:zoom-in}
+.sr .cp{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8a8486}
+.sr .cp b{color:var(--wine);font-weight:400;margin-right:8px}
+.row{flex:1;display:flex;flex-direction:column;min-height:0}
+.lab{display:flex;align-items:center;gap:12px;padding:0 28px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--rose);height:22px;flex:0 0 22px}
+.lab i{display:block;width:44px;height:1px;background:var(--rose);opacity:.55}
+.lab span{color:#a79a9c;letter-spacing:.2em}
+.tk{flex:1;min-height:0;position:relative;overflow:hidden;display:flex;align-items:center;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.fc{position:absolute;top:0;left:50%;overflow:hidden;transform-origin:0% 50%;backface-visibility:hidden;will-change:transform;contain:layout paint style;pointer-events:none}
+.sd{position:absolute;top:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.sd img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.ps,.rc{position:absolute;inset:0;pointer-events:none}
+.lb{position:fixed;inset:0;z-index:80;background:rgba(255,255,255,.96);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .4s;cursor:zoom-out}
+.lb.on{opacity:1;pointer-events:auto}.lb img{max-width:92vw;max-height:88vh}
+@media(max-width:700px){body{overflow:auto}.board{position:static;display:block;padding:70px 0 20px}
+.rowA{display:block;padding:0 18px;margin-bottom:24px}.sr{margin-top:20px}.sr img{max-height:none}.sr .cp{position:static;margin-top:8px}.sl .lg{height:44px}
+.row{margin-bottom:18px}.tk{height:230px;flex:none}}
+</style></head><body>
+<div class="top"><a href="home.html" data-back>← All projects</a><span>Rare Works</span></div>
+<div class="board">
+ <div class="rowA">
+  <div class="sl"><img class="lg" src="a/rare_logo.png" alt="Rare Works Library &amp; Museum"><div class="mm">Beyazıt · İstanbul · Graduation project 2026</div>
+   <h4>Scenario</h4><p>A rare books library and museum in a historic building in Beyazıt, open to researchers, students and visitors of the old city.</p>
+   <h4>Concept</h4><p>The building and its collections hold the past, while modular displays, digital content and reversible interventions bring it into today.</p>
+   <div class="qq">What if a museum could stop time?</div></div>
+  <div class="sr"><img id="fac" src="a/rare_facade.png" alt="Beyazıt building"><div class="cp"><b>01</b>The building · Beyazıt</div></div>
+ </div>
+ <div class="row"><div class="lab">Renders<i></i><span>05</span></div><div class="tk" id="t1"></div></div>
+ <div class="row"><div class="lab">Drawings<i></i><span>03</span></div><div class="tk" id="t2"></div></div>
+</div>
+<script>
+(function(){
+function clamp(v,a,b){return Math.min(b,Math.max(a,v))}function mod(a,n){return(a%n+n)%n}
+function drift(i){var v=Math.sin(i*12.9898+4.1)*43758.5453;return .5+.9*(v-Math.floor(v))}
+function pathPoint(s,lay,o){var a=Math.abs(s);if(a<=lay.F||lay.theta<1e-4){o.x=s;o.z=0;return o}
+  var side=s<0?-1:1,e=a-lay.F,arc=lay.R*lay.theta,x,z;
+  if(e<=arc){var ph=e/lay.R;x=lay.F+lay.R*Math.sin(ph);z=lay.R*(1-Math.cos(ph))}
+  else{var r=e-arc;x=lay.F+lay.R*Math.sin(lay.theta)+r*Math.cos(lay.theta);z=lay.R*(1-Math.cos(lay.theta))+r*Math.sin(lay.theta)}
+  o.x=side*x;o.z=lay.t*z;return o}
+function projX(p,lay){var z=Math.min(p.z,lay.hideZ);return p.x*lay.perspective/(lay.perspective-z)}
+var PROBE={x:0,z:0},PA={x:0,z:0},PB={x:0,z:0},BLEED=1.012;
+function build(stageW,rootW,cw,gap,count,want,d){
+  var w=Math.max(20,cw),step=w+Math.max(0,gap),persp=Math.max(200,d.perspective),theta=clamp(d.angle,0,85)*Math.PI/180;
+  var lay={w:w,fw:w/want,facets:want,step:step,F:Math.max(0,stageW*clamp(d.flat,0,100)/100/2),R:Math.max(1,d.curve),theta:theta,t:1,perspective:persp,hideZ:persp*.8,cullHalf:Math.max(stageW,rootW)/2+80,sinNorm:Math.max(.001,Math.sin(theta))};
+  var limit=lay.cullHalf+w,S=lay.F+w;
+  for(var e=0;e<=16000;e+=10){pathPoint(lay.F+e,lay,PROBE);S=lay.F+e;if(Math.abs(PROBE.z)>=lay.hideZ)break;if(projX(PROBE,lay)>limit)break}
+  var n=Math.max(1,count),needed=2*(S+w)+step,slots=n*Math.ceil(needed/(n*step));if(slots>30)slots=n*Math.max(1,Math.floor(30/n));
+  lay.facets=clamp(Math.min(want,Math.floor(220/slots)),1,12);lay.fw=w/lay.facets;lay.slots=slots;lay.loop=slots*step;lay.shift=slots%2===0?step/2:0;return lay}
+function facet(j,i,off,lay){
+  var center=mod(j*lay.step-off,lay.loop)-lay.loop/2+lay.shift,x0=i*lay.fw,s0=center-lay.w/2+x0;
+  var p0=pathPoint(s0,lay,PA),ax=p0.x,az=p0.z,p1=pathPoint(s0+lay.fw,lay,PB);
+  var dx=p1.x-ax,dz=p1.z-az,chord=Math.sqrt(dx*dx+dz*dz)||1e-4,rot=Math.atan2(-dz,dx);
+  var pxA=projX(p0,lay),pxB=projX(p1,lay);
+  var vis=Math.abs(az)<lay.hideZ&&Math.max(pxA,pxB)>-lay.cullHalf&&Math.min(pxA,pxB)<lay.cullHalf;
+  var bleed=i<lay.facets-1||lay.step===lay.w?BLEED:1;
+  return{t:'translate3d('+ax.toFixed(1)+'px,0px,'+az.toFixed(1)+'px) rotateY('+(rot*180/Math.PI).toFixed(2)+'deg) scaleX('+(chord/lay.fw*bleed).toFixed(4)+')',v:vis,k:clamp(Math.abs(Math.sin(rot))/lay.sinNorm,0,1)}}
+var lb=document.createElement('div');lb.className='lb';lb.innerHTML='<img alt="">';document.body.appendChild(lb);
+lb.addEventListener('click',function(){lb.classList.remove('on')});addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on')});
+function open(src){lb.firstChild.src=src;lb.classList.add('on')}
+document.getElementById('fac').addEventListener('click',function(){open(this.src)});
+function ticker(host,imgs,o){
+  var DEPTH={flat:o.flat||66,angle:o.angle||58,curve:o.curve||200,perspective:o.persp||1100};
+  var count=imgs.length,off=0,vel=0,hover=false,drag=null,lay,facs=[],stage,cardW,cardH,moved=0,inView=true;
+  function rebuild(){
+    host.innerHTML='';facs=[];
+    var rw=host.clientWidth,rh=host.clientHeight;cardH=Math.round(rh*.66);cardW=Math.round(cardH*(o.ratio||1.5));
+    stage=document.createElement('div');stage.style.cssText='position:relative;width:100%;height:'+cardH+'px;flex-shrink:0;perspective:'+DEPTH.perspective+'px;perspective-origin:50% 50%;transform-style:preserve-3d';host.appendChild(stage);
+    lay=build(rw,rw,cardW,o.gap||14,count,5,DEPTH);
+    var react=[ 'linear-gradient(90deg,rgba(120,210,255,.10) 0%,rgba(120,210,255,0) 18%,rgba(0,0,0,0) 50%,rgba(255,120,190,0) 82%,rgba(255,120,190,.10) 100%)','linear-gradient(104deg,rgba(255,255,255,.045) 0%,rgba(255,255,255,0) 58%)','linear-gradient(0deg,rgba(255,255,255,.62),rgba(255,255,255,.62))'].join(',');
+    for(var j=0;j<lay.slots;j++){var im=imgs[j%count];for(var i=0;i<lay.facets;i++){
+      var f=document.createElement('div');f.className='fc';f.style.width=lay.fw+'px';f.style.height=cardH+'px';
+      var first=i===0,last=i===lay.facets-1;f.style.borderRadius=(first&&last)?'3px':first?'3px 0 0 3px':last?'0 3px 3px 0':'0';
+      var sd=document.createElement('div');sd.className='sd';sd.style.cssText='left:'+(-i*lay.fw)+'px;width:'+cardW+'px;height:100%;background:'+(o.fill||'#ddd');
+      var img=document.createElement('img');img.src=im.s;img.draggable=false;img.style.objectFit=o.fit||'cover';sd.appendChild(img);f.appendChild(sd);
+      var ps=document.createElement('div');ps.className='ps';ps.style.backgroundImage='linear-gradient(104deg,rgba(255,255,255,.03) 0%,rgba(255,255,255,0) 46%)';f.appendChild(ps);
+      var rc=document.createElement('div');rc.className='rc';rc.style.backgroundImage=react;f.appendChild(rc);
+      stage.appendChild(f);facs.push({el:f,rc:rc,j:j,i:i,c:{}})}}
+  }
+  rebuild();addEventListener('resize',rebuild);
+  if(window.IntersectionObserver)new IntersectionObserver(function(e){inView=e[0].isIntersecting}).observe(host);
+  host.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')hover=true});host.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')hover=false});
+  host.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'&&e.button!==0)return;drag={id:e.pointerId,x:e.clientX,t:performance.now(),v:0,x0:e.clientX};moved=0;host.setPointerCapture&&host.setPointerCapture(e.pointerId);host.style.cursor='grabbing'});
+  host.addEventListener('pointermove',function(e){if(!drag||e.pointerId!==drag.id)return;var now=performance.now(),dx=e.clientX-drag.x,dt=Math.max(1,now-drag.t)/1000;off-=dx;moved+=Math.abs(dx);drag.v=drag.v*.6+(-dx/dt)*.4;drag.x=e.clientX;drag.t=now});
+  function end(e){if(!drag||e.pointerId!==drag.id)return;var idle=performance.now()-drag.t>80;vel=idle?0:clamp(drag.v,-4000,4000);
+    if(moved<6){var r=host.getBoundingClientRect(),sx=e.clientX-r.left-r.width/2;
+      for(var j=0;j<lay.slots;j++){var c=mod(j*lay.step-off,lay.loop)-lay.loop/2+lay.shift;if(Math.abs(sx-c)<lay.w/2&&Math.abs(c)<lay.F){open(imgs[j%count].s);break}}}
+    drag=null;host.style.cursor='grab'}
+  host.addEventListener('pointerup',end);host.addEventListener('pointercancel',end);
+  var last=performance.now();
+  (function tick(now){var dt=Math.min(.05,(now-last)/1000);last=now;
+    if(drag)vel=drag.v;else{var tgt=hover?0:(o.speed||40)*(o.dir==='right'?-1:1);vel+=(tgt-vel)*Math.min(1,dt*3);off+=vel*dt}
+    off=mod(off,lay.loop);
+    if(inView)for(var k=0;k<facs.length;k++){var F=facs[k],r=facet(F.j,F.i,off,lay),v=r.v?'visible':'hidden';
+      if(F.c.v!==v){F.el.style.visibility=v;F.c.v=v}if(!r.v)continue;if(F.c.t!==r.t){F.el.style.transform=r.t;F.c.t=r.t}
+      var ko=r.k.toFixed(3);if(F.c.k!==ko){F.rc.style.opacity=ko;F.c.k=ko}}
+    requestAnimationFrame(tick)})(last);
+}
+ticker(document.getElementById('t1'),[{s:'a/rare_reading.jpg'},{s:'a/rare_study.jpg'},{s:'a/rare_salon.jpg'},{s:'a/rare_shop.jpg'},{s:'a/rare_cafe.jpg'}],{ratio:1.5,fit:'cover',fill:'#ddd',speed:42,dir:'left'});
+ticker(document.getElementById('t2'),[{s:'a/rare_plan_f.png'},{s:'a/rare_axon.png'},{s:'a/rare_sections_f.png'}],{ratio:1.5,fit:'contain',fill:'#f6f3f3',speed:34,dir:'right'});
+[].forEach.call(document.querySelectorAll('a[data-back]'),function(a){a.addEventListener('click',function(ev){if(parent!==window){ev.preventDefault();parent.postMessage({close:true},'*')}})});
+})();
+</script></body></html>

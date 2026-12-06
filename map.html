@@ -1,0 +1,417 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yaren Özenbaş — İstanbul</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(180deg,#f7f1ee,#efe4df);font-family:ui-monospace,Menlo,monospace;color:#2f2724}
+canvas{display:block}
+#grain{position:fixed;inset:0;pointer-events:none;z-index:5;mix-blend-mode:multiply;opacity:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .3  0 0 0 .55 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#00000000 100%)}
+#hud{position:fixed;left:28px;top:24px;pointer-events:none;font-size:11px;letter-spacing:.14em;text-transform:uppercase;line-height:1.7}
+#hud b{font-size:15px;letter-spacing:.2em;display:block}
+#tip{position:fixed;left:28px;bottom:24px;font-size:11px;letter-spacing:.12em;opacity:.65;pointer-events:none}
+#lab{position:fixed;pointer-events:none;transform:translate(-50%,-100%);background:#fffdf9;border:1px solid #cfc7bd;border-radius:3px;padding:8px 14px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 6px 24px #b9855a33;opacity:0;transition:opacity .25s;white-space:nowrap}
+#lab small{display:block;opacity:.6;letter-spacing:.06em;text-transform:none;margin-top:2px}
+#back{position:fixed;left:28px;bottom:24px;z-index:30;display:none;cursor:pointer;font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:#fffdf9cc;border:1px solid #cfc7bd;border-radius:3px;padding:8px 16px;color:inherit}
+#fr{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;transition:opacity .9s;background:#fff;z-index:20}
+#fr.on{opacity:1;pointer-events:auto}
+#fade{position:fixed;inset:0;background:#f4efe8;opacity:0;pointer-events:none;transition:opacity .7s;z-index:25}
+.pin{position:fixed;pointer-events:none;transform:translate(-50%,-100%);background:#b26e76;color:#fff;border-radius:14px;padding:5px 12px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;box-shadow:0 4px 14px #b26e7655}.pin.r{background:#7a2e35}
+.nav{position:fixed;right:28px;top:24px;display:flex;gap:8px;z-index:30}.nav b{font:500 11px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;background:#fffdf9;border:1px solid #cfc7bd;border-radius:20px;padding:8px 14px;cursor:pointer;color:#4a352c}.nav b:hover{background:#b26e76;color:#fff;border-color:#b26e76}
+</style></head><body>
+<div id="hud"><b>Yaren Özenbaş</b>İstanbul · Beyazıt<br>iç mimarlık · seçilmiş işler</div>
+<div id="grain"></div><div id="vig"></div><div id="lab"></div><div id="tip">sürükle: döndür · tekerlek: yakınlaş · parlayan binaya tıkla</div>
+<div id="back">← harita</div><div id="fade"></div><iframe id="fr"></iframe>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+const DATA=`B|10h:44,135,20,-5,4,16,-6,2,1,4,-1,3,-5,1,-3,-2,-1,-4,-6,0;10:78,-312,22,1,0,9,-22,-1;14:8,-132,2,9,-4,1,3,24,5,-1,1,12,42,-5,0,5,32,-4,-1,-5,42,-5,-2,-10,4,0,-3,-26,-6,0,-1,-9,-41,5,0,-4,-31,4,0,4;14:191,122,50,-42,3,4,4,-2,3,19,-46,38;10:216,8,0,8,12,0,-1,-23,-11,0,-1,7,-10,-1,0,10;10:29,-216,-1,-6,51,-6,1,6;10h:94,129,16,-3,1,-2,4,0,3,1,2,12,-2,3,-4,0,-3,-2,-14,2,-2,4,-4,0,-2,-3,-2,-10,1,-2,3,-1;10:-14,-266,23,-3,4,24,-3,1,2,13,-17,3,-2,-15,-4,0;10:203,39,12,0,0,-11,13,0,0,6,4,0,0,12,-7,0,0,3,-22,0;10h:136,115,21,-4,3,16,-6,2,1,4,-2,2,-5,0,-2,-1,-1,-3,-6,2;10:97,-277,28,-4,4,25,-7,1,2,10,-17,2,-2,-11,-5,1;10:-84,-163,36,-1,0,20,-36,1;3h:61,-329,-2,-2,-2,-1,-3,1,-2,3,1,3,4,1,3,-2;14:78,-231,58,-7,10,79,-57,7;10:-78,-140,31,-1,1,29,-31,1;7:214,-282,-2,19,-2,0,-6,61,2,0,-1,19,-42,-4,2,-19,2,0,6,-60,-2,-1,1,-18;10:-76,-108,31,-1,1,32,-12,0,0,-7,-19,0;10:192,-175,0,6,-24,-1,0,-5;14:-97,233,62,0,-1,33,-17,0,0,2,-32,-1,0,-2,-13,0;10:-100,200,15,1,-1,26,-15,0;10:-61,103,21,-2,2,22,-21,2;10:-54,204,12,0,1,9,-13,1;10:-66,185,21,0,-1,14,-20,-1;14:-12,242,37,-28,23,30,-36,28;10:-75,215,22,2,-1,12,-22,-2;10:-57,59,38,-1,0,23,-38,1;14:-140,228,30,-1,0,22,5,0,1,24,-34,1;10:-68,198,0,-12,-5,0,0,12;10:-12,96,20,-3,3,23,-20,3;10:-99,183,17,1,0,9,-7,7,-11,0;10:-37,97,18,-3,2,17,-18,3;10:-89,37,23,-1,1,17,-23,0;10:-59,43,0,13,24,-1,-1,-13;10:-108,55,18,-1,0,13,-18,1;10:-88,65,22,-1,1,20,-21,1;10:-108,33,16,-1,0,11,-16,0;16m:-69,-67,9,-9,12,13,-9,9;10:-126,35,13,0,0,12,-13,0;10:-147,56,14,0,0,8,-14,0;10:-149,98,13,0,1,18,-13,0;10:-121,75,15,0,0,11,-14,1;10:-103,12,21,-1,0,12,-20,1;14m:-147,187,7,0,0,4,27,0,1,18,-3,0,0,10,-23,1,0,-5,-9,0;10:-101,118,-9,1,1,25,18,-2,-1,-17,-8,0;10:-126,55,4,0,0,-2,5,-1,0,2,5,0,1,15,-15,0;10:-148,40,17,0,0,14,-11,2,0,-1,-5,0;10:-148,67,1,7,9,0,0,-8;7:-78,8,1,19,22,-1,-1,-19;10:-229,-32,13,-14,9,7,-5,5,9,5,-2,6,8,5,-4,8,-7,-2,0,-5,-4,-1,2,-6,-7,-3,-3,3;14:-230,-343,13,-33,4,2,6,-11,9,4,2,-4,9,4,2,-3,23,10,-14,45,-10,-4,-1,3,-8,-3,11,-33,-15,-5,-9,22,2,1,-4,10,-4,-2,-1,3;10:-332,-295,8,-9,-14,-11,-8,8;10:-133,-114,12,0,0,13,-12,0;10:-66,-35,8,0,0,3,7,0,0,9,3,0,0,14,-2,0,0,9,-16,0;10:-169,-1,10,0,0,8,-10,-1;10:-294,78,11,1,-1,45,-11,0;10:-97,-36,4,0,0,-3,7,0,0,2,9,0,1,19,-1,0,0,19,-19,0,0,-19,-3,0,0,-11,2,0;16m:-319,-263,13,-8,8,10,-11,8;10:-91,-131,8,2,-2,10,-8,-2;10h:-132,-31,10,0,0,2,5,0,1,28,-6,0,0,3,-8,1,0,-11,-3,0,0,-13,2,0;10:-106,-215,16,14,-10,11,-16,-14;14:-95,-262,22,-21,21,23,-4,4,3,3,-17,17;14:-252,-338,22,11,-22,35,-12,-5,4,-6,-9,-5;14:-98,-113,18,1,-1,60,-18,0;10:-215,-332,41,16,-3,7,-29,-11,-2,6,-13,-5;14:-260,47,-5,7,6,5,-9,15,37,22,12,-12;10:-181,-32,9,0,0,-3,5,0,0,-2,8,0,0,27,-8,-1,0,5,-4,0,0,3,-13,0,0,-7,3,0,-1,-16,-4,9,-10,-5,5,-8,-3,-1,4,-5,3,2,2,-3,5,3;14:-52,-230,11,10,-18,20,20,18,-10,11,-5,-5,-2,2,-2,-2,-2,1,-3,-3,0,1,-9,-8,-14,15,-11,-11;10:-98,-152,2,-2,12,1,0,8,-10,0,-6,7,-4,-4;10:-132,-88,11,0,0,12,-11,1;14:-274,-384,7,5,1,-2,4,3,-13,23,22,17,-12,22,-26,-14,3,-6,-9,-7;10:-121,-129,12,-1,0,14,2,0,0,43,-2,0,0,10,-12,0;10:-297,71,0,-44,10,0,0,34,10,0,0,10;10:-192,-109,10,9,-9,10,-10,-9;10:-213,-58,6,-5,11,11,-6,6;10:-302,-54,-15,27,-20,-10,16,-28;10:-191,-80,9,-9,8,7,-9,9;10:-174,-55,14,-1,1,6,-15,1;16m:-204,-111,-4,19,-30,-6,4,-19;10:-242,-135,6,4,-3,5,-6,-3;10:-142,-220,0,-10,18,1,-1,6,-2,0,0,3;10:-165,-309,15,4,-1,6,-15,-3;10:-132,-180,12,-13,-4,-4,5,-6,1,1,2,-2,16,14,-13,15,-4,-4,-6,7;10:-167,-249,14,1,0,10,-15,-2;10:-4,-318,9,-9,8,9,-9,9;10:-167,-302,-1,6,14,3,1,-6;10:-148,-180,13,1,0,4,-13,0;10:-131,-168,5,4,-6,8,-5,-4;10:-164,-295,12,3,1,11,-12,-3;10:-140,-203,12,0,0,11,-4,0,0,6,-11,0,0,3,-3,0,-1,-10,6,0;10:-108,-270,13,14,-1,1,2,2,-7,6,-2,-3,-2,2,-12,-14;10:-163,-284,12,3,0,11,-13,-4;10:-148,-175,12,0,0,6,-3,0,0,7,-10,0;10:-59,-312,14,-12,10,11,-14,12;10:-113,-312,12,-13,8,8,-11,13;10:-123,-258,5,0,-1,10,-10,0,1,-7;10:-107,-271,7,-6,8,9,-6,6;10:-140,-151,0,7,-9,0,0,-15,12,0,0,8;10:-81,-299,12,12,-18,17,-11,-13;10:-58,-268,11,-10,15,15,-16,14,-8,-8,5,-3;10:-72,-302,5,-5,11,12,-6,5;10:-80,128,17,-2,2,22,-16,3;10:-140,-308,10,1,0,4,-10,0;10:-107,-297,5,-5,9,9,-5,5;10:-143,-282,11,0,0,6,-11,-1;10:-102,-302,6,-6,10,10,-6,6;10:-29,-285,9,10,-5,5,-10,-10;10:-6,-302,7,7,-6,6,-7,-7;10:-66,110,2,15,-23,3,-2,-16;10:-31,-309,-7,7,5,6,8,-7;10:-140,-298,0,5,-2,0,-1,2,0,7,12,0,0,-14;10:-70,-54,15,2,-1,6,-14,-2;10:-32,-310,-8,8,-3,-4,8,-7;10:-88,-311,7,7,-5,6,-10,-10,3,-3,2,3;10:-33,-341,14,15,-11,10,-11,-12,1,-2,-2,-2;10:-33,-266,-8,-9,5,-5,9,9;10:7,-300,-4,4,-9,-9,-7,6,-3,-3,11,-10;10:-24,-311,6,-6,-4,-4,2,-2,8,9,-8,7;10:-194,-147,5,3,-8,13,-5,-2;10:-271,-209,9,8,-8,12,-12,-8;10:-229,-157,3,-5,7,5,-3,4;10:-189,-299,-7,-3,-5,12,6,2;10:-220,-247,3,-5,8,5,-4,5;10:-188,-128,-7,-5,6,-10,7,5;10:-205,-307,8,3,-5,14,-9,-3;10:-292,-257,4,5,-7,5,-4,-5;10:-217,-314,8,4,1,-3,-8,-4;10:-213,-155,18,11,-7,11,-18,-11;10:-206,-285,-7,-3,-4,8,7,3;10:-293,-229,10,11,-4,5,-8,-8,-5,6,-5,-3;10:-244,-185,-6,10,5,5,6,-10;10:-254,-193,-4,-4,-6,8,4,3;10:-319,-244,6,-7,5,5,-6,6;10:-251,-265,-6,6,3,4,8,-6;10:-271,-236,12,-13,8,9,1,4,-2,3,-5,3,-7,-6,-3,4;10:-244,-233,-9,5,13,14,8,-12;10:-254,-255,8,-6,5,6,-8,7;10:-170,-117,5,4,8,-10,-5,-4;10:-168,-70,9,1,0,5,-9,-1;10:-212,-309,-5,11,2,2,5,-2,4,-9,-3,-2,-1,2;10:-221,-279,-6,-4,-2,10,4,1;10:-258,-197,-4,-4,-5,8,3,3;10:-195,-261,12,4,-2,6,-12,-4;10:-246,-240,10,-13,7,5,-10,13;10:-287,-191,7,5,-3,5,-8,-5;10:-219,-314,-3,4,-2,5,0,6,6,3,6,-15;10:-223,-291,-1,3,-3,0,-1,4,10,5,4,-10;10:-144,-93,5,0,0,3,-5,0;10:-336,-241,4,-6,13,10,-6,6;10:-275,-209,-7,-9,-9,12,7,7;10:-271,-257,5,-4,4,5,-6,4;10:-274,-251,3,4,-4,5,2,3,-7,7,-7,-5;10:-210,-221,5,-10,-7,-3,-8,9;10:-180,-139,3,2,-2,4,-4,-2;10:-240,-257,4,4,-9,10,-4,-4;10:-191,-277,12,5,-5,13,-12,-4;10:-174,-315,2,-4,10,3,-2,5;10:-304,-210,9,-11,8,8,-8,9;10:-180,-239,0,16,-17,-1,0,-16;10:-260,-184,7,-9,9,7,-6,9;10:-271,-219,18,-9,13,14,-11,14;10:-243,-210,-8,10,5,2,8,-8;10:-325,-262,-7,15,10,7,9,-11;10:-177,-290,7,3,-3,9,-7,-3;10:-194,-287,4,1,3,-6,-4,-2;10:-96,-154,12,1,0,-10,-2,-2;10:-348,-221,12,-20,7,6,-11,18;10:-172,-133,9,6,-4,6,-9,-6;10:-177,-136,-8,11,3,3,8,-11;10:-233,-314,-16,25,6,7,19,-18,-6,-3,3,-7;10:-239,-150,5,-7,13,8,-5,7;10:-259,-290,-9,7,-1,5,9,9,17,-13,-10,-8,-3,2;10:-230,-284,-6,6,7,5,2,-10;10:-262,-256,4,5,-13,13,-4,-4;10:-237,-261,6,-7,-6,-3,-6,6;10:-196,-280,-10,-4,-3,7,11,4;10m:-163,-231,8,7,-6,7,-8,-7;10:-161,-132,-8,-5,5,-8,8,5;10:-229,-200,-8,-7,-9,9,9,7;10:-320,-234,12,-12,8,7,-11,13;10:-174,-158,-8,12,4,3,8,-12;10:-196,-212,-6,-2,-2,5,6,2;10:-168,-155,5,3,-9,14,-5,-3;10:-194,-174,3,3,-9,12,-7,-5,10,-11;10:-188,-166,-7,9,7,6,7,-9;10:-175,-168,-6,-6,-6,7,4,3,3,-3,3,2;10:-191,-171,-8,11,4,3,8,-10;10:-155,-204,0,28,-14,0,0,-12,-3,0,0,-16;10:-168,-235,-6,7,5,4,6,-7;10:-187,-202,11,0,0,11,-14,2;10:-184,-178,-8,6,5,5,7,-6;10:-198,-192,8,8,-3,4,-7,-8;10:-167,-169,0,-7,13,0,0,8;10:-206,-217,4,3,-2,6,-6,-2;10:-208,-204,8,9,-3,4,10,11,-13,16,-23,-17,1,-2,-4,-4,7,-8,14,12,2,-4,-8,-7;10:230,-319,1,-24,15,1,-1,24;10:215,-316,1,-32,10,1,-1,32;10:-320,-330,3,-4,8,8,-3,4;10:-287,-263,9,-10,5,5,-9,10;10:333,-298,-17,1,0,-14,5,-4,10,-1;10:315,-340,17,-1,2,13,-14,3,-3,-2,-2,-3;17:252,-203,49,-3,2,3,-1,15,-29,1,0,-8,-21,1;16m:220,186,4,-1,-2,-3,-3,1;14:-238,318,-4,42,-3,-1,-2,16,44,4,4,-52,-2,0,0,-6;10:355,-64,0,14,-34,6,-2,-14;14:-87,322,-3,12,25,6,33,3,6,-23,-12,-2,-2,11;14h:-154,310,-11,0,-6,31,5,5,8,-8,10,0,15,3,9,-12,1,-20,-13,-1,0,14,-18,0;14:270,252,6,-3,-3,-7,6,0,-12,-72,-17,17,17,20,-14,12,12,14,-7,7;14:-242,209,0,11,-32,2,1,24,4,4,-3,4,28,-1,2,13,-35,3,-1,-6,-7,-8,-7,0,1,-44;10:-264,241,-1,-13,14,-1,1,13;10:-292,191,1,19,13,0,-1,-19;10:-259,59,3,-3,7,6,-5,10,21,14,6,-6,7,5,-11,11,-37,-22;14:207,137,22,-19,11,13,3,-3,22,26,3,12,-21,18;10:-328,15,-7,6,7,8,7,-6;10:-143,-274,25,-1,-1,6,-8,8,-16,-1;10:320,41,28,-2,1,22,-28,1;10:324,24,0,12,33,-7,2,-11;10:-202,-96,-9,9,9,8,9,-8;10:198,25,1,2,3,1,0,7,9,0,0,-19,-9,0,0,4,-3,1;10:235,19,3,4,-4,6,-19,-1,-1,-11,21,-1;10:229,-9,-1,-3,-12,0,0,4;10:-334,183,6,0,0,7,16,-1,1,7,-23,1;10:-331,173,12,0,0,1,-7,0,0,4,-5,0;10:-325,190,0,-14,11,0,0,13;10:-336,150,0,13,20,-2,4,-4,1,-12,-19,0,1,4;10:-329,135,17,0,1,10,-19,0;17:-352,140,4,0,0,-5,19,-1,-1,11,-7,0,-1,1,-2,0,0,-1,-5,0,0,-2,-7,1;10:-324,103,0,-4,10,0,2,25,-24,0,-1,-18,5,0,0,-2;10:-333,41,18,0,0,20,-18,0;10:-324,99,-6,0,0,-4,-5,0,0,-11,20,0,0,12,-9,-1;10:-334,75,-3,0,0,-9,21,0,-1,16,-17,0;10:-355,30,19,-8,5,4,3,7,-16,6,3,6,-7,3;10:-326,207,1,10,-6,0,0,-9;10:-313,207,0,22,-11,0,0,-22;10:-313,231,0,9,-17,0,0,-9;10:-313,241,0,7,-17,0,0,-7;10:-313,248,0,9,-16,0,0,-9;10:-312,263,1,11,-24,0,0,-11;10:287,-52,6,1,0,6,-7,-1;10:321,-96,11,0,1,19,-8,0,1,-6,-5,-1;10:285,-87,0,5,9,0,0,24,-20,0,-1,-13,-11,0,0,-15;10:300,-70,16,-2,0,6,-17,2,-1,-6;10:309,-86,1,9,3,-1,0,6,-13,2,-1,-15;10:319,-196,12,-1,2,20,-11,1;10:321,-74,13,-2,1,6,-13,2;10:331,-99,-12,0,0,-10,2,-1,6,0,0,1,4,0;10:298,-11,20,-1,0,4,29,-3,1,12,-50,7;10:298,-37,15,1,5,24,-20,1;10:297,-49,15,-1,1,14,-15,-1;10:304,-55,0,5,-6,1,-1,-6;10:276,35,-7,0,-1,-12,8,0;10:281,18,1,17,-5,0,-1,-16;10:292,16,0,19,-9,0,-1,-18;10:281,37,10,-1,1,12,-11,0;10:281,37,1,13,-17,1,-1,-8,5,-1,0,-4;10:292,-35,1,8,-17,1,-2,-9;10:292,-43,0,8,-18,0,0,-7;10:276,-49,5,-1,1,5,-6,1;10:274,-48,-1,5,-7,0,0,13,-5,0,0,-17;10:262,-19,0,-8,13,-1,0,9;10:278,9,-1,-29,15,-1,1,29;10:262,-19,14,0,2,31,-14,2;16m:262,-55,4,0,3,-3,-1,-4,-1,-2,-5,0,-2,3,-1,3;10:322,-270,0,-12,8,0,0,12;10:321,-270,12,0,0,8,-11,0;10:329,-254,7,0,0,11,-7,0;10:320,-241,0,-13,9,0,0,13;10:320,-227,0,-14,15,0,-1,14;20:320,-227,14,0,0,11,-14,-1;10:290,-298,18,0,0,10,-18,0;10:303,-307,0,9,-13,0,0,-9;10:308,-298,-5,0,0,-10,5,0;10:299,-262,0,-21,7,0,0,2,3,0,0,19;10:293,-282,6,0,0,20,-6,0;10:287,-262,0,-20,6,0,0,20;10:281,-262,0,-17,6,0,0,17;10:261,-278,0,-16,17,0,-1,13,4,0,0,3;10:261,-278,20,0,0,16,-20,0;10:302,-241,-18,0,0,-11,18,0;10:302,-242,0,-7,8,0,-1,7;10:259,-242,1,-11,18,1,0,11;10:259,-232,0,-10,19,1,-2,7,-2,2;10:283,-238,18,1,0,6,-18,0;10:301,-234,1,-8,9,0,0,8;10:311,-225,-10,-1,0,-8,10,0;10:301,-226,10,1,0,9,-10,0;10:283,-216,0,-15,18,0,0,15;10:277,-214,0,-17,6,0,0,17;10:277,-214,-18,0,0,-18,15,0,0,5,3,1;10:-328,328,15,0,0,17,-14,0,0,-5,-2,0;10:-323,320,10,0,0,6,-10,0;10:-324,308,11,0,0,10,-9,0,0,-6,-2,0;10:-335,304,8,0,-1,9,-2,0,0,4,-5,0;10:286,-318,3,-23,19,1,1,16,-5,5;10:261,-337,26,5,-1,14,-24,4,-3,-6;10:-28,-315,6,-6,4,4,-6,6;10:-67,-307,7,-5,10,12,-6,5;10:-111,-321,2,-9,7,1,-2,7,-1,2;10:-123,-337,13,2,-2,17,-13,-2;10:-129,-337,6,0,-2,16,-6,-1;10:-141,-339,12,2,-2,15,-12,-1;10:-150,-122,20,-24,5,4,-18,22,-1,30,-7,0;10:-106,98,1,11,-13,0,-1,-10;10:-106,86,0,12,-15,1,0,-12;10:-67,-334,4,-4,1,2,5,-5,8,8,-9,8;10:-74,-340,16,16,-12,12,-9,-10,4,-3,-7,-7;10:-95,-325,10,-9,5,6,-3,3,13,13,-6,6;10:-132,-258,0,7,-12,-1,0,-6;10:-144,-241,13,0,0,6,-13,0;10:-113,-151,18,19,-3,6,-24,-9;10:-74,-23,7,0,0,24,-7,0;10:-75,-36,8,0,0,11,-8,1;10:-115,-39,14,0,0,10,-1,0,0,12,1,0,1,17,-15,0;10:-142,77,6,0,0,9,-6,0;14:-300,347,1,-26,49,2,-1,17,-4,0,0,9;14:-201,378,3,-54,23,2,-1,23,-3,0,-2,30;14:-246,131,1,9,-39,1,1,9,1,0,0,-7,37,-1,1,34,-36,1,0,-5,-2,0,0,7,38,-1,0,11,-48,2,-1,-58;10:-246,-157,3,-4,4,3,3,-2,2,2,-6,7;14:-14,330,79,4,-5,37,-8,-2,-4,10,-44,-10,-2,-4,-15,-2,-7,-8;10:209,-22,22,0,0,9,-22,0;10:303,84,0,16,-36,7,-9,-42,5,0,3,22;10:352,4,-1,5,-3,5,-22,5,-2,-5,-5,1,-2,-5;10:297,24,22,-2,1,15,-22,2;10:298,22,-1,-8,15,-2,1,9;10:282,147,0,7,-4,1,-1,-8;10:283,146,7,-1,2,9,-8,0;10:300,148,4,0,0,6,-4,0;10:307,155,0,6,-5,0,0,-6;10:290,169,-7,6,-4,-9,8,-3;10:290,169,-3,-6,8,-8,4,3,4,9;14:203,-393,-3,-4,-14,12,-7,-7,22,-20,12,12,-5,90,-10,-1;10:-331,-199,12,8,2,5,-7,11,-14,-8,3,-4,-3,-2;14:372,266,-3,37,-30,-13,-14,-11,1,-7;40:164,-61,2,-4,-3,-5,-6,-1,-3,2,-1,6,3,4,4,1;10:-298,19,20,0,-1,-19,4,-2,3,21,2,-2,1,2,4,0,0,7,-2,0,-7,22,-5,-2,6,-20,-25,0;10:-284,-36,1,-6,1,1,8,-24,5,1,-8,23,11,0,0,6,-2,0,-1,3,-2,0,0,-3,-5,-1,6,23,-5,2,-6,-25;10:-56,8,14,-1,1,17,-14,1;17:252,-194,0,9,21,-2,0,-8;13:268,-111,-11,0,0,13,11,0;13:258,-98,-1,6,11,-1,0,-5;17:283,-110,-15,-1,0,18,16,0;17:287,-101,-4,0,1,8,3,0;17:283,-110,11,0,0,9,-11,0;17:294,-101,11,0,0,-9,-11,0;13:287,-93,19,-1,-1,-7,-18,0;13:316,-136,0,5,8,-1,0,-4;13:316,-131,0,7,9,0,-1,-8;17:316,-124,-1,8,10,0,0,-8;17:337,-134,-13,0,1,18,14,0,0,-12,-2,0;10:307,307,2,-7,22,5,-2,7;10:297,299,2,-1,10,2,-2,7,-4,-1,-1,5,-8,-1;10:175,194,-1,4,2,3,5,0,3,-2,1,-4,-3,-3,-4,0;3:-78,8,0,9,22,-2,0,-8;3:-78,18,1,9,22,-1,-1,-9;10:-284,-36,-15,26,-10,-6,18,-30,8,4;10:-298,26,0,50,-11,0,0,-60,11,0;10:-252,-9,19,0,0,18,-19,0;14:-233,-9,12,0,1,16,52,0,0,21,-33,0,0,-6,-32,0;10:-221,22,0,21,20,0,0,-21;14:-186,28,0,15,-15,0,0,19,33,0,0,-34;10:-221,-4,19,0,0,2,21,0,0,9,-39,0;10:331,340,-20,-4,2,-9,10,2,-1,5,10,2;10:201,20,3,1,2,2,-3,5,-3,-1,-2,-2,0,-2;14:-306,-163,57,31,-36,66,-58,-31;14:-360,-306,20,-24,23,21,-5,7,9,7,-12,18;14:4,-380,42,45,-26,24,-10,-11,21,-19,-2,-2,-18,17,-8,-9,-8,7,-8,-9,2,-1,-6,-7,-7,6,-7,-8;14h:-237,272,-1,-7,-3,0,-1,-14,4,-1,-3,-41,-5,0,-1,-17,7,0,-5,-78,30,-2,2,22,-7,1,3,45,39,-2,0,-6,20,-1,7,96,-3,0,0,3,-16,1,-1,-3;10:315,-42,40,-7,1,17,-15,1,-1,5,-22,3;14:266,85,-1,-30,19,-1,0,4,17,-1,1,26;14:27,-224,11,80,-45,5,-10,-79;16m:147,193,34,-28,27,32,12,-11,3,0,1,-3,10,12,-16,13,18,21,-37,30,-15,-18,-20,16,-11,-12,22,-18;14:-57,132,4,29,67,-9,-1,-28,-14,1,0,-3,-42,5,1,3
+R|7:12,-389,69,73;11:81,-316,129,12,39,-2;8:-306,295,0,-18;11:17,163,98,-7,21,-6,18,-10,36,-26;5:-308,128,-169,8;5:-478,209,171,-6;5:-167,292,-13,94;11:-153,-122,49,-58,81,-88,55,-52,9,-1,40,5;5:252,-47,125,-25;11:-156,111,1,-151;5:-323,-431,40,23,-28,48,-8,18,13,16,-6,11,1,7,16,30;6:-35,-255,6,8,-9,88,1,118;5:-79,-303,-25,-28,-7,-6,-36,-3;6:-155,31,129,-5;5:-357,-221,40,27,1,7,-4,23,-32,72;5:248,-258,124,0;5:246,-211,66,-3;6:319,-61,-7,-29,1,-56,-1,-168;5:378,-113,-128,1;11:253,56,-9,11,-54,47;7:249,62,8,9,14,107;7:254,22,41,-10,82,-16;7:253,56,42,-4,0,-142;11:249,-306,-3,95,6,164;8:326,-406,-7,1,-4,3,-3,6,0,82;8:312,-314,-56,8;6:-37,-41,-118,1;8:-148,-380,1,67,-6,191;8:-326,-268,-31,47,-51,87,-31,46;5:-262,-258,40,-35,15,5,59,27;5:-262,-258,19,25,31,15,22,6,9,0,30,-2;6:-191,-281,-11,32,-4,7,-5,4;5:-148,-261,23,0,46,-42;5:-105,-418,114,120;11:-122,162,23,8,116,-7;8:-327,12,-147,63;13:-288,9,22,12,15,11,54,59,12,10;5:-34,348,-14,-1,-32,-6,-43,-11,-9,15;8:-153,-122,-62,-43,-23,-19,-84,-79,-4,-5;13:-199,78,-35,-38,-21,-21,-29,-17;11:-185,101,12,14;5:-255,380,6,-39,2,-48;7:137,310,-94,-9,-78,-15,-43,-5,-228,-4;7:214,319,23,-9,115,24;8:-308,378,2,-83;7:-144,146,-9,9,8,109;7:290,275,13,-7;5:-477,136,70,28,15,3,28,1,56,-4;8:-339,-21,14,15,1,10,-3,8;5:-18,302,-6,28,-5,13,-5,5;4:-29,-42,39,-3,28,-21,17,-10,16,-3,19,2,38,17,42,9;4:148,89,18,0,17,-12,5,-26,-1,-28,-7,-54,-10,-20;4:43,123,-3,-12,5,-9,87,-13;4:132,89,2,-5,7,-3,5,3,2,5,-3,6,-4,2,-7,-3,-2,-5;4:141,108,0,-11;4:94,95,8,33;7:332,144,-31,-11;7:378,184,-6,1,-17,15,-6,19,-9,12,-9,6,-9,3;7:321,218,1,22;7:327,251,-32,6;7:353,231,-26,20;7:307,134,6,35;7:313,169,4,6,9,8,29,17;7:315,39,2,26,57,0;7:308,141,21,10;7:271,178,45,-9,6,-4,6,-8,4,-13,12,-11,21,-9,14,-3;7:309,170,-3,-33,-5,-4;7:327,251,48,-6;7:322,240,-28,6;6:-212,-218,-1,5,4,7,48,52,9,7;5:-49,-330,26,26,16,20;5:-292,-63,-60,-29,-57,-41;5:-38,-111,-41,1,0,68;6:227,-305,3,-90;7:312,-90,-62,2;7:137,310,-25,-34,-39,-3;7:203,316,1,-16,16,2,17,-14,45,-3,9,4,-5,15,0,6,79,14,6,-2,9,42,-6,0,-27,-11,-8,-6,-63,-15,-1,4,-33,-7,-21,-5,-3,-6,-15,-2;13:-531,-122,34,14,59,34,99,53,51,30;8:312,-314,37,-7,27,-2;11:252,-47,3,94,-2,9;11:-222,-53,45,-45;13:-284,2,-224,-130;8:-306,277,-4,-253;6:36,148,-4,-11,-69,-131,0,-47;7:-49,-330,61,-59;4:74,-54,20,149;7:271,178,21,83,-2,14;7:282,319,1,-16,7,-28;t:743,-666,-4,16,-1,12,3,12,9,17,20,15,30,7,119,14,23,4,12,5,160,90,6,5,6,10,3,14,-1,9,-62,134,-2,8,2,8,8,13,10,10,60,38,100,139,52,51,3,7,1,6,-6,26,-29,130,2,9,5,7,41,35,4,4,1,7,-16,210,-10,30,-12,22,-6,6,-19,12,-25,4,-126,-21,-86,-11,-519,-54,-74,-20,-48,-7,-39,-15,-59,-14,-38,-5,-70,-15,-126,-11,-23,-4,-47,-10,-56,-7,-48,-1,-100,2,-117,-2,-136,4,-154,-1,-62,-3,-202,5,-168,-14,-104,-5,-82,-7,-53,-12,-130,-40,-198,-72,-198,-67,-17,-8,-80,-46,-114,-55,-39,-30,-49,-42,-108,-72,-988,-629,-31,-14,-37,-7,-28,0,-141,24,-112,6,-48,9;7:294,246,-2,0;7:295,257,-3,0;7:303,268,70,-11,104,-24,37,-7;7:343,130,-12,-22,-16,0,-7,14,-1,8;7:375,27,-52,11,-28,3;7:301,133,-35,7;7:307,130,0,4;7:292,246,-3,1;5:312,-214,46,-2;5:210,-304,5,-92;7:313,-285,48,-1;11:-222,-53,-37,26,-25,29;4:-198,-6,-14,-2,-27,-10,-15,-13;5:-79,-303,30,-27;8:-310,24,11,-12,11,-3;7:-473,297,91,-3,76,1;7:-306,295,184,-1,49,2,42,5,57,12,74,8;7:-306,277,-169,5;7:137,310,77,9;7:100,321,64,4,48,9;5:-245,-235,-29,17;5:-295,-278,14,2,6,2,13,16;11:-155,-40,-48,0,-7,-3,-12,-10;8:-155,-87,0,47;11:-122,162,-31,-34,-3,-6,0,-11;11:-173,115,42,44,9,3;4:328,-149,-4,-2,-11,0;4:313,-146,11,0,4,-3;4:328,-149,24,-5;7:-103,170,2,113;7:297,134,-21,15;7:288,284,21,9,12,-16;7:282,145,2,18;7:322,240,5,11,2,12;5:-242,-188,-10,14;5:-269,-213,-19,21;5:-212,-163,-15,26;4:241,-46,11,-1;4:-37,-41,8,-1;4:170,-51,26,5,45,0;13:-185,101,-2,-7,-12,-16;7:300,215,18,-1,2,1,1,3;7:281,215,8,-1;7:289,214,5,-2,1,4,5,-1;7:180,124,-102,78,-45,-11,-46,-14,-36,-1,-15,-7;4:33,191,-49,39,-18,-4;8:-445,-359,56,36,63,55;11:-173,115,7,3,4,-1,6,-6;7:124,226,-81,75;4:64,-78,-1,8,3,7,8,9;4:83,-78,-1,14,-2,7,-6,3;4:-22,229,-3,-10,0,-21;6:256,-306,6,-87;8:256,-306,-7,0;8:-310,24,-4,-8,-13,-4;4:6,86,-73,3,-10,10,-22,13;7:100,321,-9,72;5:-326,-268,7,-5,13,-1,11,-4;11:-175,-100,22,-22;11:-177,-98,2,-2;8:-153,-122,-2,32;8:-155,-90,0,3
+G|237,-40,8,1,1,90,-86,76,-3,-16,-21,4,3,18,-19,4,-2,-21,-36,7,7,18,-21,5,-4,-16,-18,4,-11,-8,-66,-124,-1,-34,52,-7,36,-29,16,22,9,-1,7,-25,100,41,45,-3,4,-6;81,-255,1,16,21,-1,-7,-17,-15,2;32,-216,19,-2,3,19,-3,5,-16,2,-3,-24;24,-247,18,-3,3,18,-18,3,-3,-18;36,-183,15,-2,4,5,3,24,-18,2,-4,-29;69,-259,7,-2,4,-41,-2,-1,0,-9,-46,-5,-55,50,9,1,23,-3,3,19,57,-9;56,-219,18,-2,3,25,-14,2,-4,-3,-3,-22;64,-189,16,-3,5,34,-21,3,-4,-28,4,-6;54,-252,18,-3,2,17,-18,3,-2,-17;s233,-80,-32,0,2,-10,-2,-58,29,-1,3,69;91,-85,-9,0,-2,-6,9,0,-1,-5,42,-5,-2,-10,4,0,-3,-26,-6,0,-2,-19,25,-3,-10,-79,-12,-7,-2,-10,7,-1,-4,-25,7,-4,2,-21,3,-2,29,3,-7,178,42,-1,2,38,-5,42,-61,-13,-31,-12,-15,-12;59,-90,-1,5,-41,30,-49,1,-2,-92,11,-121,9,1,3,23,4,0,3,23,-13,2,10,79,15,7,2,9,-4,1,3,24,5,-1,1,12,42,-5,0,5,2,-3;s-335,-210,11,-14,27,23,-6,8,-10,-9,-4,7,-18,-15;s-228,-173,-10,14,-15,-10,4,-4,4,3,6,-10,11,7;s-176,-269,-3,14,11,5,15,1,1,-10,-13,-7,-11,-3;s-331,-145,-25,-11,12,-20,20,11,-7,20;54,-563,-100,98,138,144,6,1,18,-19,-33,-33,-2,2,-61,-66,8,-8,-16,-17,-4,4,-10,-10,57,-52,10,11,-5,4,28,30,4,-3,3,4,-4,3,41,44,2,-2,40,45,8,-7,-3,-2,18,-17,-143,-154;s361,-176,-28,7,-4,4,-12,3,1,26,6,0,0,2,29,0,0,2,7,1,2,4,0,8,6,0,1,-14,-8,-43;319,-212,34,0,0,5,-34,9,0,-14;s-217,169,-2,-31,8,-1,-1,-19,15,-1,0,6,5,-1,3,45,-28,2;-279,190,1,20,32,-1,-1,-19,-32,0;-191,133,12,-7,18,18,0,17,-28,1,-2,-29;-282,79,5,-5,26,16,2,40,-35,2,2,-53;-231,96,34,21,10,3,10,-2,-43,-45,-3,3,4,8,-12,12;-239,66,7,-8,-23,-23,-23,-17,-10,-1,-9,3,1,7,9,0,17,11,2,11,-4,21,4,4,9,-15,-6,-5,5,-7,21,19;s-304,298,0,21,57,2,8,0,0,-4,61,4,6,-21,-2,-1,-61,-2,-12,2,-57,-1;s-285,-58,-26,43,26,14,3,-2,23,-26,10,-8,-36,-21;14,-193,-3,-1,-1,-3,1,-3,4,-1,0,-2,-20,3,2,13,19,-3,0,-3,-2,0;18,-162,-3,-1,-2,-4,2,-3,4,-1,0,-3,-20,3,1,13,20,-2,0,-2,-2,0;33,-307,-31,29,18,1,1,18,47,-7,3,-39,-38,-2;-154,-83,1,36,40,0,-13,-19,-19,-17,-9,0;s-216,-275,-6,15,18,9,4,-9,-14,-7,2,-6,-4,-2;s-225,-219,-9,12,15,12,8,-10,-14,-14;175,307,24,3,-4,-8,-23,-12,-11,-3,3,13,11,7;153,305,3,-4,-3,-5,-4,0,-1,-3,3,-3,-2,-5,-4,5,-9,-1,2,-5,-18,-9,-4,3,21,26,16,1
+`;
+const RARE_IDX=16;
+const L=DATA.split('\n').filter(Boolean).reduce((o,l)=>{o[l[0]]=l.slice(2);return o},{});
+const dec=(s,abs=true)=>{const v=s.split(',').map(Number);const p=[];let x=0,z=0;for(let i=0;i+1<v.length;i+=2){x+=v[i];z+=v[i+1];p.push([x,z]);}return p};
+const DEPTH=location.search.includes('depth'),PAINT=location.search.includes('paint');const R=new THREE.WebGLRenderer({antialias:!DEPTH,alpha:false,preserveDrawingBuffer:DEPTH});R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.setSize(innerWidth,innerHeight);
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.NeutralToneMapping;
+document.body.prepend(R.domElement);
+const S=new THREE.Scene();S.fog=new THREE.FogExp2(0xf3e8e4,.00022);
+const cam=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,1,8000);
+const C0={p:new THREE.Vector3(470,540,620),t:new THREE.Vector3(-20,0,-20)};
+cam.position.copy(C0.p);
+const ctl=new OrbitControls(cam,R.domElement);ctl.target.copy(C0.t);ctl.enableDamping=true;ctl.maxPolarAngle=1.35;ctl.minDistance=40;ctl.maxDistance=1200;ctl.screenSpacePanning=false;
+S.add(new THREE.HemisphereLight(0xe6ecff,0xf2dcdc,.8));
+const sun=new THREE.DirectionalLight(0xfffaf2,3.6);sun.position.set(240,360,340);sun.target.position.set(-20,0,-20);S.add(sun.target);sun.castShadow=true;
+sun.shadow.mapSize.set(4096,4096);const sc=sun.shadow.camera;sc.left=-480;sc.right=480;sc.top=480;sc.bottom=-480;sc.near=10;sc.far=1200;sun.shadow.bias=-.0006;sun.shadow.normalBias=.6;S.add(sun);
+function brush(cols,rep){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle=cols[0];g.fillRect(0,0,512,512);for(let i=0;i<1800;i++){g.strokeStyle=cols[(Math.random()*cols.length)|0];g.globalAlpha=.35+Math.random()*.4;g.lineWidth=2+Math.random()*7;g.lineCap='round';const x=Math.random()*512,y=Math.random()*512,l=10+Math.random()*34,a=-.5+Math.random()*.4;for(const dx of[-512,0,512])for(const dy of[-512,0,512]){g.beginPath();g.moveTo(x+dx,y+dy);g.lineTo(x+dx+Math.cos(a)*l,y+dy+Math.sin(a)*l);g.stroke()}}g.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/rep*2,1/rep*2);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+function paving(base,line,rep){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,256,256);g.strokeStyle=line;g.lineWidth=2;g.globalAlpha=.8;for(let i=0;i<=256;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i,256);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(256,i);g.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/rep,1/rep);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+function lawnTex(){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#74a449';g.fillRect(0,0,512,512);
+ const cols=['#6b9a42','#7fae52','#88b65a','#679640','#78a84c','#92bd62'];for(let i=0;i<900;i++){const x=Math.random()*512,y=Math.random()*512,r=6+Math.random()*26;g.globalAlpha=.10+Math.random()*.14;g.fillStyle=cols[(Math.random()*cols.length)|0];for(const dx of[-512,0,512])for(const dy of[-512,0,512]){g.beginPath();g.arc(x+dx,y+dy,r,0,7);g.fill()}}
+ for(let i=0;i<9000;i++){g.globalAlpha=.25;g.fillStyle=Math.random()<.5?'#5c8a37':'#9cc56c';g.fillRect(Math.random()*512,Math.random()*512,1.5,2.5)}
+ g.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/40,1/40);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+function conc(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#e3ded5';g.fillRect(0,0,256,256);for(let i=0;i<1400;i++){const v=190+Math.random()*50;g.fillStyle=`rgba(${v},${v-6},${v-14},.45)`;g.beginPath();g.arc(Math.random()*256,Math.random()*256,Math.random()*2.6,0,7);g.fill()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(60,60);t.colorSpace=THREE.SRGBColorSpace;return t}
+const clay=c=>new THREE.MeshStandardMaterial({color:c,roughness:.95,metalness:0});
+const vc=c=>{const m=clay(c);m.vertexColors=true;return m};const mWhite=vc(0xffffff),mHist=vc(0xffffff),mMosq=vc(0xffffff),mGround=new THREE.MeshStandardMaterial({map:paving('#f1d9cf','#e3c3b8',9),roughness:1}),mRoad=clay(0xe3c6bd),mWalk=clay(0xf6e8e1),mGreen=new THREE.MeshStandardMaterial({map:lawnTex(),roughness:1}),mPlaza=new THREE.MeshStandardMaterial({map:paving('#f9ebe3','#e9cfc4',6),roughness:1}),mTram=clay(0xcdb2aa);[mRoad,mWalk,mTram,mGreen,mPlaza].forEach(m=>m.side=THREE.DoubleSide);
+// ground
+const SL=700;const slab=new THREE.Mesh(new THREE.BoxGeometry(SL,16,SL),mGround);slab.position.y=-8.05;slab.receiveShadow=true;slab.castShadow=true;S.add(slab);
+const sh=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.ShadowMaterial({opacity:.16}));sh.rotation.x=-Math.PI/2;sh.position.y=-16.5;sh.receiveShadow=true;S.add(sh);
+// polygon helper
+function shapeOf(p){let a=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1]}
+ const pts=a<0?p:p.slice().reverse();const sh=new THREE.Shape();pts.forEach((q,i)=>i?sh.lineTo(q[0],-q[1]):sh.moveTo(q[0],-q[1]));return sh}
+function curb(p,y=.2,w=.8,col=0xfbf4ef){const pos=[],idx=[];const n=p.length;for(let i=0;i<=n;i++){const a=p[(i-1+n)%n],c=p[(i+1)%n],q=p[i%n];let dx=c[0]-a[0],dz=c[1]-a[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;pos.push(q[0]-dz*w/2,y,q[1]+dx*w/2,q[0]+dz*w/2,y,q[1]-dx*w/2);if(i<n){const k=i*2;idx.push(k,k+2,k+1,k+1,k+2,k+3)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col,roughness:.9,side:THREE.DoubleSide}));m.receiveShadow=true;S.add(m);return m}
+function flat(p,y,m){const gm=new THREE.ShapeGeometry(shapeOf(p));gm.rotateX(-Math.PI/2);gm.translate(0,y,0);const me=new THREE.Mesh(gm,m);me.receiveShadow=true;S.add(me);return me}
+// green / plaza
+(L.G||'').split(';').filter(Boolean).forEach(e=>{const pl=e[0]==='s';const p=dec(pl?e.slice(1):e);if(p.length>2){flat(p,pl?.1:.15,pl?mPlaza:mGreen);if(!pl)curb(p,.2,.9)}});
+// roads
+const roads=[];
+(L.R||'').split(';').filter(Boolean).forEach(e=>{const i=e.indexOf(':');let w=e.slice(0,i);const tram=w[0]==='t';w=parseFloat(tram?w.slice(1):w)||6;const p=dec(e.slice(i+1));if(p.length<2)return;roads.push({w,p,tram});
+ const pos=[],idx=[];let n=0;for(let k=0;k<p.length-1;k++){const [x0,z0]=p[k],[x1,z1]=p[k+1];const dx=x1-x0,dz=z1-z0,l=Math.hypot(dx,dz)||1;const nx=-dz/l*w/2,nz=dx/l*w/2;
+  pos.push(x0+nx,0,z0+nz,x0-nx,0,z0-nz,x1+nx,0,z1+nz,x1-nx,0,z1-nz);idx.push(n,n+1,n+2,n+1,n+3,n+2);n+=4}
+ const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gm.setIndex(idx);gm.computeVertexNormals();
+ gm.index.array.reverse&&0;const m=new THREE.Mesh(gm,tram?mTram:mRoad);m.position.y=tram?.5:.3;m.receiveShadow=true;S.add(m);
+ if(!tram&&w>=5){const w2=w+5,pos2=[],idx2=[];let n2=0;for(let k=0;k<p.length-1;k++){const [x0,z0]=p[k],[x1,z1]=p[k+1];const dx=x1-x0,dz=z1-z0,l=Math.hypot(dx,dz)||1;const nx=-dz/l*w2/2,nz=dx/l*w2/2;pos2.push(x0+nx,0,z0+nz,x0-nx,0,z0-nz,x1+nx,0,z1+nz,x1-nx,0,z1-nz);idx2.push(n2,n2+1,n2+2,n2+1,n2+3,n2+2);n2+=4}
+  const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(pos2,3));g2.setIndex(idx2);g2.computeVertexNormals();const m2=new THREE.Mesh(g2,mWalk);m2.position.y=.2;m2.receiveShadow=true;S.add(m2)}});
+// buildings
+const bgW=[],bgH=[],bgM=[];let rareG=null,rareP=null;
+const tints=[0xfaf7f3,0xfaf7f3,0xf5f0ea,0xf5f0ea,0xfbf9f6,0xf3ece6,0xfaf7f3,0xf5f0ea,0xfbf9f6,0xf3ece6,0xf8f4ef,0xf6f1ec,0xf4f1f0,0xf7f2ee];const toGeo=(p,h)=>{const gm=new THREE.ExtrudeGeometry(shapeOf(p),{depth:h,bevelEnabled:true,bevelSize:.5,bevelThickness:.5,bevelSegments:2,steps:1});gm.rotateX(-Math.PI/2);const c=new THREE.Color(tints[(Math.random()*tints.length)|0]);const n=gm.attributes.position.count;const ca=new Float32Array(n*3);for(let i=0;i<n;i++){ca[i*3]=c.r;ca[i*3+1]=c.g;ca[i*3+2]=c.b}gm.setAttribute('color',new THREE.BufferAttribute(ca,3));return gm};
+let RC0=null;(L.B||'').split(';').filter(Boolean).forEach((e,i)=>{if(i===RARE_IDX){const k0=e.indexOf(':');const pp=dec(e.slice(k0+1));let sx=0,sz=0;pp.forEach(q=>{sx+=q[0];sz+=q[1]});RC0=[sx/pp.length,sz/pp.length]}});
+(L.B||'').split(';').filter(Boolean).forEach((e,i)=>{const k=e.indexOf(':');const m=e.slice(0,k).match(/^([\d.]+)([mh]?)$/);const h=parseFloat(m[1]);const t=m[2];const p=dec(e.slice(k+1));if(p.length<3)return;
+ if(i!==RARE_IDX&&RC0){let sx=0,sz=0;p.forEach(q=>{sx+=q[0];sz+=q[1]});sx/=p.length;sz/=p.length;if(i!==36&&p.some(q=>Math.abs(q[0]-RC0[0])<24&&Math.abs(q[1]-RC0[1])<22))return}
+ let gm;try{gm=toGeo(p,h)}catch(_){return}
+ if(i===RARE_IDX){rareG=gm;rareP=p;return}
+ (t==='m'?bgM:t==='h'?bgH:bgW).push(gm)});
+const roofify=m=>{m.onBeforeCompile=s=>{
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;varying vec3 vWn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;vWn=normalize(mat3(modelMatrix)*normal);');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;varying vec3 vWn;').replace('#include <color_fragment>','#include <color_fragment>\nif(vWn.y>.85){float d=dot(vWp.xz,normalize(vec2(.92,.38)));float st=step(.5,fract(d/2.6));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.79,1.0)*.94,st);}else{float fl=smoothstep(.86,.92,fract(vWp.y/3.3));diffuseColor.rgb*=1.-fl*.13;float vl=step(.9,fract(dot(vWp.xz,vec2(.707,.707))/2.1));diffuseColor.rgb*=1.-vl*.05;}')}};
+
+const edgeM=new THREE.LineBasicMaterial({color:0x7d5a55,transparent:true,opacity:.55});
+[[bgW,mWhite],[bgH,mHist],[bgM,mMosq]].forEach(([a,m])=>{if(!a.length)return;const mg=mergeGeometries(a),me=new THREE.Mesh(mg,m);me.castShadow=me.receiveShadow=true;S.add(me);const ed=new THREE.LineSegments(new THREE.EdgesGeometry(mg,50),edgeM);S.add(ed)});
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+
+// ---- painterly post-process: kuwahara brush strokes, soft ink edges, paper grain ----
+const PR=Math.min(devicePixelRatio,1.5);S.background=new THREE.Color(0xf4e8e3);
+const rt=new THREE.WebGLRenderTarget(Math.floor(innerWidth*PR),Math.floor(innerHeight*PR),{samples:4});
+const pU={t:{value:rt.texture},px:{value:new THREE.Vector2(1/(innerWidth*PR),1/(innerHeight*PR))}};
+const pS=new THREE.Scene(),pC=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+pS.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:pU,depthTest:false,depthWrite:false,
+ vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`uniform sampler2D t;uniform vec2 px;varying vec2 v;
+ vec3 s(vec2 o){return texture2D(t,v+o*px).rgb;}
+ float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+ void main(){
+  const int RR=3;vec3 m0=vec3(0),m1=vec3(0),m2=vec3(0),m3=vec3(0),q0=vec3(0),q1=vec3(0),q2=vec3(0),q3=vec3(0);
+  for(int j=-RR;j<=RR;j++)for(int i=-RR;i<=RR;i++){vec3 c=s(vec2(float(i),float(j)));vec3 cc=c*c;
+   if(i<=0&&j<=0){m0+=c;q0+=cc;} if(i>=0&&j<=0){m1+=c;q1+=cc;} if(i>=0&&j>=0){m2+=c;q2+=cc;} if(i<=0&&j>=0){m3+=c;q3+=cc;}}
+  float n=float((RR+1)*(RR+1));m0/=n;m1/=n;m2/=n;m3/=n;
+  vec3 v0=abs(q0/n-m0*m0),v1=abs(q1/n-m1*m1),v2=abs(q2/n-m2*m2),v3=abs(q3/n-m3*m3);
+  float a0=v0.r+v0.g+v0.b,a1=v1.r+v1.g+v1.b,a2=v2.r+v2.g+v2.b,a3=v3.r+v3.g+v3.b;
+  vec3 col=m0;float mn=a0;if(a1<mn){mn=a1;col=m1;}if(a2<mn){mn=a2;col=m2;}if(a3<mn){mn=a3;col=m3;}
+  float l=dot(s(vec2(-1.,-1.)),vec3(.3,.59,.11)),r=dot(s(vec2(1.,1.)),vec3(.3,.59,.11)),u=dot(s(vec2(1.,-1.)),vec3(.3,.59,.11)),d=dot(s(vec2(-1.,1.)),vec3(.3,.59,.11));
+  float e=smoothstep(.045,.2,length(vec2(r-l,u-d)));
+  col=mix(col,col*vec3(.55,.45,.48),e*.5);
+  vec2 g=gl_FragCoord.xy;float gr=hs(floor(g*.7))-.5;col*=1.+gr*.07;col=mix(col,col*vec3(1.02,1.0,.98),.5);
+  gl_FragColor=vec4(col,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+ }`})));
+// ---- realistic trees: noisy multi-lobe crowns, tapered trunks with branches, 3 species ----
+const TREES=(()=>{
+ const col=new THREE.Color(),rg=(a,b)=>a+Math.random()*(b-a);
+ const noise=(x,y,z,s)=>Math.sin(x*2.1+y*1.3+s)*Math.cos(z*1.9-x*.8+s*1.7)*.5+Math.sin(z*3.3+y*2.2+s*.6)*.5;
+ function blob(cx,cy,cz,rx,ry,rz,seed,c0,c1,rough){
+  let g=new THREE.IcosahedronGeometry(1,3);g.deleteAttribute('normal');g.deleteAttribute('uv');g=mergeVertices(g,1e-4);
+  const p=g.attributes.position,cs=[];
+  for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+   const n=1+rough*(noise(x*2,y*2,z*2,seed)+.45*noise(x*5,y*5,z*5,seed*1.7));
+   x*=n;y*=n;z*=n;
+   const h=THREE.MathUtils.clamp((y*.6+.5)+.12*noise(x*3,y*3,z*3,seed+4),0,1);
+   col.set(c0).lerp(new THREE.Color(c1),h*h*.9+.1*h);col.multiplyScalar(1+(Math.random()-.5)*.34);cs.push(col.r,col.g,col.b);
+   p.setXYZ(i,cx+x*rx,cy+y*ry,cz+z*rz)}
+  g.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));g.computeVertexNormals();return g}
+ function blobS(cx,cy,cz,r,seed,c0,c1,hy){
+  let g=new THREE.IcosahedronGeometry(1,1);g.deleteAttribute('normal');g.deleteAttribute('uv');g=mergeVertices(g,1e-4);
+  const p=g.attributes.position,cs=[],h=THREE.MathUtils.clamp(hy*.5+.5+(Math.random()-.5)*.35,0,1);
+  col.set(c0).lerp(new THREE.Color(c1),h);col.multiplyScalar(1+(Math.random()-.5)*.3);
+  for(let i=0;i<p.count;i++){const n=1+.25*Math.sin(p.getX(i)*5+seed)*Math.cos(p.getZ(i)*4+seed*1.3);p.setXYZ(i,cx+p.getX(i)*r*n*1.15,cy+p.getY(i)*r*n*.8,cz+p.getZ(i)*r*n*1.15);cs.push(col.r,col.g,col.b)}
+  g.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));g.computeVertexNormals();return g}
+ function limb(x0,y0,z0,x1,y1,z1,r0,r1,c){
+  const L=Math.hypot(x1-x0,y1-y0,z1-z0);let g=new THREE.CylinderGeometry(r1,r0,L,6,1);g.deleteAttribute('uv');
+  const d=new THREE.Vector3(x1-x0,y1-y0,z1-z0).normalize(),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d);
+  g.applyQuaternion(q);g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
+  const n=g.attributes.position.count,cs=[];col.set(c);for(let i=0;i<n;i++)cs.push(col.r,col.g,col.b);
+  g.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));return g}
+ const bark=[0x6b5240,0x7a604a,0x5e4a3a];
+ const leafT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+  for(let i=0;i<26;i++){const x=14+Math.random()*100,y=14+Math.random()*100,a=Math.random()*6.28,l=9+Math.random()*9,v=200+Math.random()*55;g.save();g.translate(x,y);g.rotate(a);g.fillStyle=`rgb(${v},${v},${v})`;g.beginPath();g.ellipse(0,0,l,l*.45,0,0,7);g.fill();g.restore()}
+  const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;return tx})();
+ const lv=new THREE.Vector3(),lq=new THREE.Quaternion(),le=new THREE.Euler();
+ function cards(lobes,ccy){const pos=[],nor=[],uv=[],cs=[];
+  lobes.forEach(([x,y,z,rx,ry,rz,c0,c1,n,sz])=>{for(let k=0;k<n;k++){let u=Math.random()*6.283,v=Math.acos(2*Math.random()-1),d=Math.pow(Math.random(),.35);
+    const ox=x+Math.sin(v)*Math.cos(u)*rx*d,oy=y+Math.cos(v)*ry*d,oz=z+Math.sin(v)*Math.sin(u)*rz*d;const s=sz*rg(.75,1.25);
+    lq.setFromEuler(le.set(rg(0,6.28),rg(0,6.28),rg(0,6.28)));
+    const cr=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>lv.set(a*s/2,b*s/2,0).applyQuaternion(lq).add({x:ox,y:oy,z:oz}).toArray());
+    const nx=ox,ny=(oy-ccy)*1.2+1.2,nz=oz,nl=Math.hypot(nx,ny,nz)||1;
+    const hh=THREE.MathUtils.clamp((oy-ccy)/(ry*2)+.5+rg(-.2,.2),0,1);col.set(c0).lerp(new THREE.Color(c1),hh);col.multiplyScalar(rg(.85,1.12));
+    [0,1,2,0,2,3].forEach(i=>{pos.push(...cr[i]);nor.push(nx/nl,ny/nl,nz/nl);cs.push(col.r,col.g,col.b)});uv.push(0,0,1,0,1,1,0,0,1,1,0,1)}});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));return g}
+ function broad(c0,c1,seed){
+  const H=rg(4.2,5.4),R=rg(4.0,4.8),cy=H+R*.55,cr=[];
+  cr.push(blob(0,cy,0,R*.6,R*.48,R*.6,seed,c0,c0,.1));const lb=[];
+  for(let i=0;i<30;i++){const u=Math.random()*6.283,v=Math.acos(2*Math.random()-1),d=rg(.5,.9)*R,x=Math.sin(v)*Math.cos(u)*d,y=Math.cos(v)*d*.78,z=Math.sin(v)*Math.sin(u)*d;if(y<-R*.3)continue;const r=R*rg(.2,.3);cr.push(blobS(x,cy+y,z,r*.82,seed+i,c0,c1,y/(R*.78)));lb.push([x,cy+y,z,r*1.25,r*1.05,r*1.25,c0,c1,9,1.25])}
+  const b=bark[(Math.random()*3)|0],tr=[limb(0,0,0,rg(-.2,.2),H,rg(-.2,.2),.62,.34,b)];
+  for(let i=0;i<3;i++){const a=i*2.1+rg(0,1);tr.push(limb(0,H*.62,0,Math.cos(a)*R*.5,H+R*.55,Math.sin(a)*R*.5,.26,.12,b))}
+  return {crown:mergeGeometries(cr),trunk:mergeGeometries(tr),leaves:cards(lb,cy)}}
+ function cypress(seed){
+  const cr=[],H=rg(11,14),w=rg(1.5,2.0);
+  for(let i=0;i<5;i++){const k=i/4,r=w*(1-Math.abs(k-.38)*.7);cr.push(blob(rg(-.15,.15),1.6+k*(H-3),rg(-.15,.15),r,H*.2,r,seed+i,0x20402a,0x4d7343,.1))}
+  cr.push(blob(0,H-.6,0,w*.42,H*.1,w*.42,seed+8,0x2a4a30,0x56794a,.08));
+  return {crown:mergeGeometries(cr),trunk:mergeGeometries([limb(0,0,0,0,2.2,0,.34,.22,bark[2])])}}
+ function pine(seed){
+  const H=rg(8.5,10.5),cr=[],lb=[],c0=0x35633a,c1=0x7aa452;
+  const tr=[limb(0,0,0,rg(-.5,.5),H,rg(-.5,.5),.5,.28,bark[1])];
+  [[-2.6,0,.9],[2.5,.6,1.2],[0,-2.6,.5],[.4,2.6,.8],[0,0,1.6]].forEach(([x,z,dy],i)=>{
+   tr.push(limb(0,H*.82,0,x*.8,H+dy*.4,z*.8,.2,.1,bark[1]));const rx=rg(3.2,3.9),ry=rg(1.2,1.6);cr.push(blob(x,H+dy,z,rx*.85,ry*.8,rx*.85,seed+i*2,c0,c1,.2));lb.push([x,H+dy,z,rx,ry*1.1,rx,c0,c1,46,1.1])});
+  return {crown:mergeGeometries(cr),trunk:mergeGeometries(tr),leaves:cards(lb,H)}}
+ const V=[];
+ const bc=[[0x3d6c32,0x9fc76a],[0x4a7c38,0xb7d47e],[0x2c5a2f,0x6f9c52],[0x6c7d2e,0xd6c86c],[0x8a76ae,0xddd0f0]];
+ bc.forEach(([a,b],i)=>{V.push({kind:'b',...broad(a,b,i*7.3),w:1});V.push({kind:'b',...broad(a,b,i*7.3+3.7),w:1})});
+ for(let i=0;i<2;i++)V.push({kind:'c',...cypress(i*5.1)});
+ for(let i=0;i<2;i++)V.push({kind:'p',...pine(i*6.2)});
+ const mLeaf=new THREE.MeshStandardMaterial({vertexColors:true,map:leafT,alphaTest:.45,side:THREE.DoubleSide,roughness:.85,metalness:0}),mLeafD=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:leafT,alphaTest:.45});
+ const mCrown=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0}),mTrunk=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0});
+ const pick=()=>{const r=Math.random();if(r<.84){let k=(Math.random()*10)|0;if(k>=8&&Math.random()<.6)k=(Math.random()*8)|0;return V[k]};if(r<.92)return V[10+((Math.random()*2)|0)];return V[12+((Math.random()*2)|0)]};
+ const mats=(v,s,x,z,ry)=>{const m=new THREE.Matrix4();m.compose(new THREE.Vector3(x,0,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,0)),new THREE.Vector3(s*rg(.92,1.08),s,s*rg(.92,1.08)));return m};
+ return {V,pick,mCrown,mTrunk,
+  one(parent,v,x,z,s){const m=mats(v,s,x,z,rg(0,6.28));[[v.crown,mCrown,true],[v.trunk,mTrunk,false],[v.leaves,mLeaf,true]].forEach(([g,mt,sh])=>{if(!g)return;const me=new THREE.Mesh(g,mt);if(mt===mLeaf)me.customDepthMaterial=mLeafD;me.applyMatrix4(m);me.castShadow=true;me.receiveShadow=sh;parent.add(me)})},
+  many(parent,list){const by=new Map();list.forEach(o=>{if(!by.has(o.v))by.set(o.v,[]);by.get(o.v).push(o)});
+   by.forEach((arr,v)=>{const tint=arr.map(()=>rg(.88,1.08)),M=arr.map(o=>mats(v,o.s,o.x,o.z,o.ry));[[v.crown,mCrown],[v.trunk,mTrunk],[v.leaves,mLeaf]].forEach(([g,mt],k)=>{if(!g)return;const im=new THREE.InstancedMesh(g,mt,arr.length);if(k===2)im.customDepthMaterial=mLeafD;arr.forEach((o,i)=>{im.setMatrixAt(i,M[i]);if(k!==1){col.setScalar(tint[i]);im.setColorAt(i,col)}});im.castShadow=true;im.receiveShadow=k!==1;parent.add(im)})})}}
+})();
+// street furniture from the reference: rust-wood benches, white bistro chairs, round planters, zebra bars
+const PROPS=(()=>{const wood=clay(0x8e4b2d),white=clay(0xf8f5f1),conc=clay(0xefe7e1),grass=new THREE.MeshStandardMaterial({map:mGreen.map,roughness:1});
+ const benchG=mergeGeometries([new THREE.BoxGeometry(4.4,.5,1).translate(0,.25,0),new THREE.BoxGeometry(4.4,.06,1.04).translate(0,.53,0)]);
+ const legs=[[-.22,-.22],[.22,-.22],[-.22,.22],[.22,.22]].map(([x,z])=>new THREE.BoxGeometry(.05,.45,.05).translate(x,.22,z));
+ const chairG=mergeGeometries([new THREE.BoxGeometry(.55,.06,.55).translate(0,.47,0),new THREE.BoxGeometry(.55,.5,.05).translate(0,.75,-.26),...legs]);
+ const tableG=mergeGeometries([new THREE.CylinderGeometry(.4,.4,.05,14).translate(0,.74,0),new THREE.CylinderGeometry(.04,.04,.72,6).translate(0,.36,0)]);
+ const inst=(g,m,list,sc)=>{if(!list.length)return;const im=new THREE.InstancedMesh(g,m,list.length);const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),SC=new THREE.Vector3(sc,sc,sc);list.forEach(([x,z,ry],i)=>{M.compose(V.set(x,0,z),Q.setFromEuler(E.set(0,ry||0,0)),SC);im.setMatrixAt(i,M)});im.castShadow=im.receiveShadow=true;S.add(im)};
+ return {
+  benches:l=>inst(benchG,wood,l,1.6),
+  chairs:l=>inst(chairG,white,l,1.8),tables:l=>inst(tableG,white,l,1.8),
+  cafe(x,z,n=3,list={c:[],t:[]}){for(let i=0;i<n;i++){const tx=x+rnd(-7,7),tz=z+rnd(-7,7);list.t.push([tx,tz,0]);[0,1,2].forEach(k=>{const a=k*2.1+rnd(-.3,.3);list.c.push([tx+Math.sin(a)*1.5,tz+Math.cos(a)*1.5,a+Math.PI])})}return list},
+  planter(x,z,r,tree=true){const ring=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.7,40,1,true),conc);ring.position.set(x,.35,z);ring.castShadow=ring.receiveShadow=true;S.add(ring);
+   const lip=new THREE.Mesh(new THREE.TorusGeometry(r,.28,6,40),conc);lip.rotation.x=Math.PI/2;lip.position.set(x,.7,z);lip.castShadow=true;S.add(lip);
+   const g=new THREE.Mesh(new THREE.CircleGeometry(r-.1,40),grass);g.rotation.x=-Math.PI/2;g.position.set(x,.62,z);g.receiveShadow=true;S.add(g);
+   if(tree)TREES.one(S,TREES.V[[0,1,2,3,6][(Math.random()*5)|0]],x,z,rnd(1.3,1.6))},
+  zebra(x,z,ang,n=5,w=4.4){const m=clay(0xfff8f2);for(let i=0;i<n;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.55,.06,w*.8),m);b.position.set(x+Math.cos(ang)*i*1.1,.72,z+Math.sin(ang)*i*1.1);b.rotation.y=-ang;b.receiveShadow=true;S.add(b)}}}})();
+// Rare Works — color + glow
+const RC=new THREE.Vector3();{let sx=0,sz=0;rareP.forEach(q=>{sx+=q[0];sz+=q[1]});RC.set(sx/rareP.length,0,sz/rareP.length)}
+const rareGrp=new THREE.Group(),roofGrp=new THREE.Group();rareGrp.position.copy(RC);roofGrp.position.copy(RC);S.add(rareGrp,roofGrp);
+const rareMat=new THREE.MeshStandardMaterial({color:0xf6e1b8,roughness:.9,emissive:0xffe2b0,emissiveIntensity:.28});
+(()=>{const W=27,D=24,H=15,fm=clay(0xf3e8b9),pk=clay(0xf0c4bb),wh=clay(0xfbf7ee),st=clay(0xd8cdb4),rf=clay(0xefe9df),dk=new THREE.MeshStandardMaterial({color:0x4a3a30,roughness:.4,emissive:0xffc070,emissiveIntensity:.25}),wd=clay(0x7a4a2c),gl=new THREE.MeshStandardMaterial({color:0xf4efe6,roughness:.6});
+ rareMat.color.set(0xf3e8b9);
+ const add=(g,m,x,y,z,ry=0,grp=rareGrp)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=o.receiveShadow=true;grp.add(o);return o};
+ const bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+ add(bx(W,H,D),rareMat,0,H/2,0);
+ add(bx(W+.8,1.2,D+.8),st,0,.6,0);
+ [5.2,10.2].forEach(y=>add(bx(W+.6,.5,D+.6),wh,0,y,0));
+ add(bx(W+1.4,.9,D+1.4),wh,0,H+.1,0);
+ const arch=(w,h)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h-w*.8);s.quadraticCurveTo(w/2,h-w*.25,0,h);s.quadraticCurveTo(-w/2,h-w*.25,-w/2,h-w*.8);s.lineTo(-w/2,0);return new THREE.ShapeGeometry(s)};
+ const rect=(w,h)=>new THREE.PlaneGeometry(w,h).translate(0,h/2,0);
+ const faces=[{w:W,d:D/2,ry:0},{w:D,d:W/2,ry:Math.PI/2},{w:W,d:D/2,ry:Math.PI},{w:D,d:W/2,ry:-Math.PI/2}];
+ faces.forEach((f,fi)=>{const gr=new THREE.Group();gr.rotation.y=f.ry;rareGrp.add(gr);
+  const P=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;gr.add(o);return o};
+  const cols=7,x0=-f.w/2+4.2,sp=(f.w-8.4)/(cols-1);
+  for(let c=0;c<cols;c++){const x=x0+sp*c;const door=fi===0&&c===3;
+   if(door){P(arch(3.8,6.2),pk,x,.9,f.d+.04);P(arch(2.6,5.0),wd,x,1.1,f.d+.08);P(bx(6,.8,.12),clay(0x2d2a28),x,6.9,f.d+.08)}
+   else{P(arch(2.1,4.6),pk,x,.95,f.d+.04);P(arch(1.6,4.0),gl,x,1.15,f.d+.07);P(arch(1.3,3.6),dk,x,1.3,f.d+.1)}
+   P(rect(1.5,2.7),wh,x,5.9,f.d+.04);P(rect(1.2,2.3),dk,x,6.1,f.d+.07);P(arch(1.5,1.7),wh,x,8.9,f.d+.04);P(arch(1.2,1.4),dk,x,9.0,f.d+.07);
+   P(rect(1.5,2.9),wh,x,11.0,f.d+.04);P(rect(1.2,2.5),dk,x,11.2,f.d+.07)}
+  [-1,1].forEach(s=>{P(bx(3.2,H,.9),pk,s*(f.w/2-1.7),H/2,f.d+.25)});
+  [-1,1].forEach(s=>P(bx(2.2,H-1.6,.6),pk,s*f.w*.18,(H+1.2)/2,f.d+.15))});
+ const rg=new THREE.CylinderGeometry(.01,1,1,4,1);rg.rotateY(Math.PI/4);
+ const roof=new THREE.Mesh(rg,rf);roof.scale.set((W+5.5)/Math.SQRT2,3.6,(D+5.5)/Math.SQRT2);roof.position.y=H+.55+1.9;roof.castShadow=roof.receiveShadow=true;roofGrp.add(roof);
+ add(bx(W+5.5,.4,D+5.5),rf,0,H+.55,0,0,roofGrp);
+ [[-6,-4],[5,-5],[-3,5]].forEach(([x,z])=>add(bx(1.2,2.6,1.2),clay(0xe3d8c8),x,H+4,z,0,roofGrp));
+ for(let i=-5;i<=5;i++)add(new THREE.CylinderGeometry(.2,.2,.9,8),clay(0x44444c),i*2.4,.45,D/2+4);
+ [-10,-3.5,3.5,10].forEach((x,i)=>TREES.one(rareGrp,TREES.V[[0,3,6,8][i]],x,D/2+5.5,.62+.06*i));
+})();
+const HOLOS=[];
+function makeHolo(pos,color){const holo=new THREE.Group();holo.position.copy(pos);S.add(holo);
+const ringM=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending});
+const rings=[0,1,2].map(i=>{const r=new THREE.Mesh(new THREE.RingGeometry(14,15,64),ringM.clone());r.rotation.x=-Math.PI/2;r.position.y=.4;holo.add(r);return r});
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(3,10,70,32,1,true),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.10,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));beam.position.y=45;holo.add(beam);
+const arrow=new THREE.Mesh(new THREE.OctahedronGeometry(3.2),new THREE.MeshBasicMaterial({color}));holo.add(arrow);
+const pl=new THREE.PointLight(0xffd8b0,350,80);pl.position.set(0,14,0);holo.add(pl);
+const h={holo,rings,beam,arrow};HOLOS.push(h);return h}
+const {holo,rings,beam,arrow}=makeHolo(RC,0x7a2e35);
+const ribbon=(pts,w,y,color,parent=holo)=>{const cv=new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(q[0],y,q[1])),false,'catmullrom',.5),n=90,pos=[],idx=[];
+ for(let i=0;i<=n;i++){const u=i/n,c=cv.getPoint(u),tg=cv.getTangent(u),nx=-tg.z,nz=tg.x;pos.push(c.x+nx*w/2,y,c.z+nz*w/2,c.x-nx*w/2,y,c.z-nz*w/2);if(i<n){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:.8,side:THREE.DoubleSide}));m.receiveShadow=true;parent.add(m);return m};
+const path=[[0,13],[0,26],[6,38],[22,44],[46,44],[70,42]];
+ribbon(path,5.2,.62,0xf2631f);ribbon(path,.7,.7,0xfff4ea);
+
+// Bulgur Palas — real position (≈1.7 km W / 0.4 km S of Beyazıt): its own district on a long plain
+const BC=new THREE.Vector3(-1690,0,407);
+const bulgGrp=new THREE.Group(),bulgRoof=new THREE.Group();bulgGrp.position.copy(BC);bulgRoof.position.copy(BC);S.add(bulgGrp,bulgRoof);
+const bulgMat=new THREE.MeshStandardMaterial({color:0xa4533d,roughness:.95,emissive:0xe9a08a,emissiveIntensity:.06});
+const bulgH=makeHolo(BC,0xb26e76);
+(()=>{
+ // land plain between the two districts
+ const lm=new THREE.MeshStandardMaterial({map:mGround.map.clone(),roughness:1});lm.map.needsUpdate=true;lm.map.repeat.set(26,16);
+ const land=new THREE.Mesh(new THREE.BoxGeometry(1560,16,800),lm);land.position.set(-1130,-8.2,330);land.receiveShadow=true;S.add(land);
+ const route=[[-338,70],[-600,130],[-950,250],[-1300,330],[-1560,380],[-1660,410]];
+ ribbon(route,5.2,.42,0xf2631f,S);ribbon(route,.7,.5,0xfff4ea,S);
+ // real building from Yaren's survey plans: irregular chamfered footprint, brick body on stone plinth, hip roof,
+ // central lantern with balcony + dome, round bay (east) with domed cap, small pyramid tower (west)
+ const bk=bulgMat,cream=clay(0xefdcb0),stn=clay(0xc9b48f),brd=clay(0x6f3326),dk=new THREE.MeshStandardMaterial({color:0x2f3a46,roughness:.35}),iron=clay(0x1e1b1c),marble=clay(0xeeeae0),tile=clay(0xa8492f),domeM=clay(0x5b4036);
+ {const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#8c4434';g.fillRect(0,0,256,256);
+  for(let r=0;r<32;r++){const off=(r%2)*16;for(let k=-1;k<9;k++){const v=Math.random();g.fillStyle=v<.25?'#7a3a2d':v<.6?'#984c3a':'#a1553f';g.fillRect(k*32+off+1,r*8+1,30,6)}}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.repeat.set(1/8,1/8);bulgMat.map=t;bulgMat.color.set(0xffffff);
+  const c2=document.createElement('canvas');c2.width=c2.height=256;const g2=c2.getContext('2d');g2.fillStyle='#202020';g2.fillRect(0,0,256,256);
+  for(let r=0;r<32;r++){const off=(r%2)*16;for(let k=-1;k<9;k++){const v=150+Math.random()*90;g2.fillStyle=`rgb(${v},${v},${v})`;g2.fillRect(k*32+off+1,r*8+1,30,6)}}
+  const bt=new THREE.CanvasTexture(c2);bt.wrapS=bt.wrapT=THREE.RepeatWrapping;bt.repeat.set(1/8,1/8);bulgMat.bumpMap=bt;bulgMat.bumpScale=2.2;bulgMat.needsUpdate=true}
+ const add=(g,m,x,y,z,ry=0,grp=bulgGrp)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=o.receiveShadow=true;grp.add(o);return o};
+ const bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+ const pointed=(w,h)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h*.62);s.quadraticCurveTo(w/2,h*.86,0,h);s.quadraticCurveTo(-w/2,h*.86,-w/2,h*.62);s.closePath();return new THREE.ShapeGeometry(s)};
+ const H=18,PH=3.4;
+ // footprint traced from the ground-floor plan (px → m, plan-down = +z)
+ const FP=[[392,128],[402,120],[488,120],[498,130],[498,150],[530,178],[556,200],[556,205],[705,205],[722,222],[722,330],[690,340],[690,452],[712,462],[730,500],[730,545],[712,590],[690,612],[668,640],[645,648],[560,648],[510,640],[372,640],[372,660],[350,668],[290,668],[270,650],[240,640],[215,615],[185,580],[185,330],[205,320],[205,265],[232,205],[270,172],[390,150]]
+  .map(([x,y])=>[(x-455)/21.8,(y-405)/21.8]);
+ const mk=(off)=>{const s=new THREE.Shape();FP.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));s.closePath();return s};
+ const prismFP=(h,grow=0)=>{const g=new THREE.ExtrudeGeometry(mk(),{depth:h,bevelEnabled:false});g.rotateX(-Math.PI/2);return g};
+ const scaleAbout=(m,k)=>{m.scale.set(k,1,k)};
+ add(prismFP(PH),stn,0,0,0).scale.set(1.025,1,1.025);
+ add(prismFP(H-PH),bulgMat,0,PH,0);
+ [7.9,12.3].forEach(y=>{const m=add(prismFP(.3),cream,0,y,0);m.scale.set(1.012,1,1.012)});
+ {const m=add(prismFP(1.4),cream,0,H-.3,0);m.scale.set(1.04,1,1.04)}
+ // windows along every long wall segment
+ const rows=[[4.0,3.4],[8.5,3.6],[13.0,3.4]];
+ for(let i=0;i<FP.length;i++){const p=FP[i],q=FP[(i+1)%FP.length];const dx=q[0]-p[0],dz=q[1]-p[1],len=Math.hypot(dx,dz);if(len<1.8)continue;
+  // outward normal for a clockwise (in plan) polygon with z down
+  const nx=dz/len,nz=-dx/len;const ry=Math.atan2(nx,nz);
+  const n=Math.max(1,Math.floor((len-.8)/3.3));
+  const gr=new THREE.Group();gr.position.set((p[0]+q[0])/2,0,(p[1]+q[1])/2);gr.rotation.y=ry;bulgGrp.add(gr);
+  const P=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);gr.add(o);return o};
+  for(let k=0;k<n;k++){const x=(k-(n-1)/2)*3.3;rows.forEach(([y,h])=>{P(pointed(2.5,h+.35),brd,x,y-.1,.03);P(pointed(1.8,h),dk,x,y+.12,.06);P(bx(2.7,.25,.45),cream,x,y-.15,.2)});P(pointed(1.3,1.8),dk,x,.9,.08)}}
+ // round bay (east): cylinder cap with small dome
+ {const cx=(712-455)/21.8,cz=(533-405)/21.8;
+  add(new THREE.CylinderGeometry(3.3,3.5,H+2.2,16),cream,cx+.3,(H+2.2)/2,cz);
+  [6,10,14].forEach(y=>[-1,0,1].forEach(k=>{const a=Math.PI/2+k*.6;add(pointed(.9,2.4),dk,cx+.3+Math.sin(a)*3.55,y,cz+Math.cos(a)*3.55,a)}));
+  add(new THREE.CylinderGeometry(2.6,4.4,1,14),clay(0xd7c7a2),cx+.3,H+2.7,cz,0,bulgRoof);
+  add(new THREE.SphereGeometry(3,20,10,0,Math.PI*2,0,Math.PI/2),domeM,cx+.3,H+3.2,cz,0,bulgRoof);
+  add(new THREE.CylinderGeometry(.07,.07,2,6),iron,cx+.3,H+6.7,cz,0,bulgRoof)}
+ // small pyramid tower (west)
+ {const tx=(215-455)/21.8,tz=(262-405)/21.8;add(bx(4.2,4,4.2),cream,tx,H+1.5,tz,0,bulgRoof);add(new THREE.ConeGeometry(3.6,2.6,4),tile,tx,H+4.8,tz,Math.PI/4,bulgRoof)}
+ // roof group: tiled hip roof over the core, square lantern base + balcony + dome
+ const rg=new THREE.CylinderGeometry(.35,1,1,4,1);rg.rotateY(Math.PI/4);
+ const roof=new THREE.Mesh(rg,tile);roof.scale.set(11.5*1.414,2.8,12.5*1.414);roof.position.set(-1.5,H+1.2+1.4,-.8);roof.castShadow=roof.receiveShadow=true;bulgRoof.add(roof);
+ const LY=H+1.2+2.8,lx=-1.5,lz=-.8;
+ add(bx(5.6,3.4,5.6),cream,lx,LY+1.6,lz,0,bulgRoof);
+ add(bx(7,.35,7),cream,lx,LY+3.4,lz,0,bulgRoof);
+ for(let i=-6;i<=6;i++){add(bx(.1,.9,.1),iron,lx+i*.55,LY+3.95,lz+3.4,0,bulgRoof);add(bx(.1,.9,.1),iron,lx+i*.55,LY+3.95,lz-3.4,0,bulgRoof);add(bx(.1,.9,.1),iron,lx+3.4,LY+3.95,lz+i*.55,0,bulgRoof);add(bx(.1,.9,.1),iron,lx-3.4,LY+3.95,lz+i*.55,0,bulgRoof)}
+ add(bx(5,3.6,5),cream,lx,LY+5.5,lz,0,bulgRoof);
+ [[0,1],[0,-1],[1,0],[-1,0]].forEach(([a,b])=>[-1.3,0,1.3].forEach(k=>add(pointed(.9,2.2),dk,lx+(a?2.55*a:k),LY+4.7,lz+(b?2.55*b:k),a?Math.PI/2*a:(b>0?0:Math.PI),bulgRoof)));
+ add(new THREE.CylinderGeometry(2.4,4.1,.8,8),cream,lx,LY+7.7,lz,0,bulgRoof);
+ add(new THREE.SphereGeometry(3.2,24,12,0,Math.PI*2,0,Math.PI/2),domeM,lx,LY+8.1,lz,0,bulgRoof);
+ add(new THREE.CylinderGeometry(.08,.08,2.4,6),iron,lx,LY+11.5,lz,0,bulgRoof);
+ // marble entrance: columned porch + stair on the south bay
+ {const pz=(668-405)/21.8,px=(320-455)/21.8;const pg=new THREE.Group();pg.position.set(px,0,pz-.2);bulgGrp.add(pg);
+  const Q=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;pg.add(o);return o};
+  [-2.2,2.2].forEach(x=>Q(new THREE.CylinderGeometry(.4,.45,4.4,10),marble,x,PH+2.2,3.2));
+  Q(bx(6,.6,4),cream,0,PH+4.6,2);
+  for(let i=-3;i<=3;i++)Q(bx(.12,.9,.12),marble,i*.8,PH+5.35,3.9);Q(bx(6,.15,.15),marble,0,PH+5.85,3.9);
+  for(let i=0;i<7;i++)Q(bx(5-.1*i,.49,.65),marble,0,.245+i*.49,4.1+(6-i)*.65)}
+ // our project's little coloured garden: lawn with crisp curb, planters, benches, cafe chairs
+ const lawn=[[-56,-44],[56,-44],[56,46],[-56,46]].map(q=>[q[0]+BC.x,q[1]+BC.z]);flat(lawn,.15,mGreen);curb(lawn,.2,1.2);
+ const apron=new THREE.Mesh(new THREE.PlaneGeometry(36,36),new THREE.MeshStandardMaterial({map:paving('#f6e2da','#e6c8bd',5),roughness:1}));apron.rotation.x=-Math.PI/2;apron.position.set(BC.x,.22,BC.z+1);apron.receiveShadow=true;S.add(apron);
+ PROPS.planter(BC.x-26,BC.z+54,5);PROPS.planter(BC.x+22,BC.z+58,4.2);
+ PROPS.benches([[BC.x-12,BC.z+52,0],[BC.x+4,BC.z+62,0],[BC.x+40,BC.z+50,.3],[BC.x+30,BC.z-30,Math.PI/2]]);
+ const cf=PROPS.cafe(BC.x+30,BC.z-22,3);PROPS.cafe(BC.x-32,BC.z+24,2,cf);PROPS.chairs(cf.c);PROPS.tables(cf.t);
+ // neighbours & trees
+ const nb=[[-92,-60,28,30,12],[-40,-100,32,22,16],[78,-70,34,26,14],[96,0,24,34,10],[-104,40,26,30,13],[84,70,30,24,9],[0,110,38,20,9]];
+ const nm=[clay(0xfaf7f3),clay(0xf5f0ea),clay(0xf3ece6),clay(0xe8c4b6),clay(0xfbf9f6),clay(0xf1d9ce),clay(0xf5f0ea)];
+ nb.forEach(([x,z,w,d,h],i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),nm[i%nm.length]);m.position.set(BC.x+x,h/2,BC.z+z);m.castShadow=m.receiveShadow=true;S.add(m);
+  const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0x7d5a55,transparent:true,opacity:.5}));e.position.copy(m.position);S.add(e)});
+ const tl=[];[[-40,14],[-42,-22],[42,6],[40,-26],[-70,50],[70,50],[-62,-24],[110,-40],[-120,-6],[10,-50],[-60,70],[100,50]].forEach(([x,z])=>{const v=TREES.pick();tl.push({v,x:BC.x+x,z:BC.z+z,s:v.kind==='b'?rnd(1.2,1.7):rnd(1.1,1.5),ry:rnd(0,6.28)})});
+ TREES.many(S,tl);
+ const pp=[[-6,26],[-8,38],[-30,54],[-70,66]].map(q=>[q[0]+BC.x,q[1]+BC.z]);
+ ribbon(pp,5.2,.62,0xf2631f,S);ribbon(pp,.7,.7,0xfff4ea,S);
+})();
+
+// road markings: white centre lines on streets, orange ribbons on footpaths
+(()=>{const mk=(list,w,y,color,of=0)=>{const pos=[],idx=[];let o=0;list.forEach(p=>{const n=p.length;if(n<2)return;for(let i=0;i<n;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(n-1,i+1)];let dx=b[0]-a[0],dz=b[1]-a[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const px=p[i][0]-dz*of,pz=p[i][1]+dx*of;pos.push(px-dz*w/2,y,pz+dx*w/2,px+dz*w/2,y,pz-dx*w/2);if(i<n-1){const k=o+i*2;idx.push(k,k+2,k+1,k+1,k+2,k+3)}}o+=n*2});
+  if(!pos.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:.9,side:THREE.DoubleSide}));m.receiveShadow=true;S.add(m)};
+ const foot=roads.filter(r=>!r.tram&&r.w<5).map(r=>r.p),st=roads.filter(r=>!r.tram&&r.w>=5).map(r=>r.p);
+ mk(foot,2.6,.55,0xf2631f);mk(foot,.3,.6,0xfff4ea,.55);mk(st,.45,.42,0xfffaf5);
+ const bl=[];foot.forEach(p=>{let acc=rnd(10,40);for(let i=1;i<p.length;i++){const dx=p[i][0]-p[i-1][0],dz=p[i][1]-p[i-1][1],l=Math.hypot(dx,dz);if(!l)continue;while(acc<l){if(Math.random()<.5){const k=acc/l,sd=Math.random()<.5?1:-1;bl.push([p[i-1][0]+dx*k-dz/l*3.4*sd,p[i-1][1]+dz*k+dx/l*3.4*sd,-Math.atan2(dz,dx)])}acc+=rnd(45,80)}acc-=l}});
+ PROPS.benches(bl);
+ const cf={c:[],t:[]};(L.G||'').split(';').filter(Boolean).forEach(e=>{if(e[0]==='s')return;const p=dec(e);if(p.length<3)return;let A=0,sx=0,sz=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];A+=p[i][0]*q[1]-q[0]*p[i][1];sx+=p[i][0];sz+=p[i][1]}if(Math.abs(A)/2>3000&&Math.random()<.6)PROPS.cafe(sx/p.length,sz/p.length,2,cf)});
+ PROPS.chairs(cf.c);PROPS.tables(cf.t)})();
+// trees in green areas
+(()=>{const list=[];
+ (L.G||'').split(';').filter(Boolean).forEach(e=>{if(e[0]==='s')return;const p=dec(e);if(p.length<3)return;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;p.forEach(q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])});
+  const inside=(x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c}return c};
+  const area=(x1-x0)*(z1-z0),cnt=Math.min(70,Math.floor(area/600)),mine=[];
+  for(let k=0,tries=0;k<cnt&&tries<400;tries++){const x=rnd(x0,x1),z=rnd(z0,z1);if(!inside(x,z))continue;if(mine.some(q=>Math.hypot(q.x-x,q.z-z)<7))continue;const v=TREES.pick(),o={v,x,z,s:v.kind==='b'?rnd(1.1,1.7):rnd(1.0,1.5),ry:rnd(0,6.28)};mine.push(o);list.push(o);k++}});
+ TREES.many(S,list)})();
+// cars & people
+const pastel=[0xe9b8c0,0xe9c46e,0x9dbbd6,0xa9d2bd,0xdba597,0xcfc9c2];
+const lanes=roads.filter(r=>!r.tram&&r.w>=5);const segLen=p=>{const a=[0];for(let i=1;i<p.length;i++)a.push(a[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return a};
+lanes.forEach(r=>{r.cum=segLen(r.p);r.len=r.cum[r.cum.length-1]});
+const at=(r,d)=>{d=((d%r.len)+r.len)%r.len;let i=1;while(i<r.cum.length-1&&r.cum[i]<d)i++;const t=(d-r.cum[i-1])/((r.cum[i]-r.cum[i-1])||1);const a=r.p[i-1],b=r.p[i];const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return {x:a[0]+dx*t,z:a[1]+dz*t,nx:-dz/l,nz:dx/l,dx:dx/l,dz:dz/l}};
+const mover=[];
+const carG=(()=>{const b=new THREE.BoxGeometry(4.4,1.3,2).translate(0,1,0);const c=new THREE.BoxGeometry(2.4,1,1.8).translate(-.2,2.1,0);return mergeGeometries([b,c])})();
+for(let i=0;i<46&&lanes.length;i++){const r=lanes[(Math.random()*lanes.length)|0];const m=new THREE.Mesh(carG,clay(pastel[i%pastel.length]));m.castShadow=true;m.scale.setScalar(2);S.add(m);mover.push({m,r,d:rnd(0,r.len),v:rnd(8,15)*(Math.random()<.5?1:-1),off:r.w*.22,car:true})}
+const pg=new THREE.CapsuleGeometry(.32,.9,4,8).translate(0,.95,0);const hd=new THREE.SphereGeometry(.28,12,10).translate(0,1.9,0);const pgeo=mergeGeometries([pg,hd]);
+for(let i=0;i<90&&lanes.length;i++){const r=lanes[(Math.random()*lanes.length)|0];const m=new THREE.Mesh(pgeo,clay(pastel[(i*3)%pastel.length]));m.castShadow=true;m.scale.setScalar(2.8);S.add(m);mover.push({m,r,d:rnd(0,r.len),v:rnd(1.6,2.6)*(Math.random()<.5?1:-1),off:(r.w/2+2.2)*(Math.random()<.5?1:-1),car:false,ph:Math.random()*6})}
+// tram
+const tr=roads.find(r=>r.tram);let tramM=null;if(tr){tr.cum=segLen(tr.p);tr.len=tr.cum[tr.cum.length-1];tramM=new THREE.Mesh(new THREE.BoxGeometry(22,4.5,3.4).translate(0,3,0),clay(0xe7a4a0));tramM.castShadow=true;S.add(tramM)}
+// label
+const lab=document.getElementById('lab');
+const PROJ=[{RC,hit:[rareGrp,roofGrp,beam],roof:roofGrp,mat:rareMat,em:.28,lift:70,page:'rare.html',html:'Rare Works<small>Nadir eserler kütüphanesi &amp; müze · Beyazıt</small>'},
+ {RC:BC,hit:[bulgGrp,bulgRoof,bulgH.beam],roof:bulgRoof,mat:bulgMat,em:.06,lift:55,page:'fashion.html',html:'Bulgur Palas<small>fashionworks · co-working · Aksaray</small>'}];
+const nav=document.createElement('div');nav.className='nav';nav.innerHTML='<b data-i=0>Rare Works · Beyazıt</b><b data-i=1>Bulgur Palas · Aksaray →</b>';document.body.appendChild(nav);
+const VIEWS=[{p:C0.p.clone(),t:C0.t.clone()},{p:BC.clone().add(new THREE.Vector3(190,170,240)),t:BC.clone().setY(6)}];
+nav.onclick=async e=>{const i=+(e.target.dataset.i??-1);if(i<0||busy)return;busy=true;ctl.enabled=false;const p0=cam.position.clone(),t0=ctl.target.clone(),V=VIEWS[i];await tween(2600,k=>{cam.position.lerpVectors(p0,V.p,k);ctl.target.lerpVectors(t0,V.t,k)});ctl.enabled=true;busy=false};
+let cur=null,labFor=null,SAVED={p:C0.p.clone(),t:C0.t.clone()};PROJ.forEach((P,i)=>{const d=document.createElement('div');d.className='pin'+(i?'':' r');d.textContent=i?'Bulgur Palas':'Rare Works';document.body.appendChild(d);P.pin=d});
+const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let hover=false,busy=false;
+// ghost-white city: colour/texture only near the two projects
+(()=>{const cs=[RC,BC],R0=110,R1=230;
+ const decl=`varying vec3 vFxW;`;
+ const frag=`{float dd=min(distance(vFxW.xz,vec2(${RC.x.toFixed(2)},${RC.z.toFixed(2)})),distance(vFxW.xz,vec2(${BC.x.toFixed(2)},${BC.z.toFixed(2)})));float mk=smoothstep(${R0}.,${R1}.,dd);float lu=dot(gl_FragColor.rgb,vec3(.3,.59,.11));vec3 gh=vec3(lu*.45+.55);gh=mix(gh,vec3(.97,.95,.94),.45);gl_FragColor.rgb=mix(gl_FragColor.rgb,gh,mk*.96);}`;
+ S.traverse(o=>{if(!(o.isMesh)||!o.material)return;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(!m.isMeshStandardMaterial||m.userData.fx)return;m.userData.fx=1;const prev=m.onBeforeCompile,pk=m.customProgramCacheKey?m.customProgramCacheKey():'';
+  m.customProgramCacheKey=()=>pk+'|fx';
+  m.onBeforeCompile=(s,r)=>{if(prev&&prev!==m.onBeforeCompile)prev(s,r);
+   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+decl).replace('#include <project_vertex>','#include <project_vertex>\nvFxW=(inverse(viewMatrix)*mvPosition).xyz;');
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+decl).replace('#include <dithering_fragment>',frag+'\n#include <dithering_fragment>')}})})})();
+function proj(v){const p=v.clone().project(cam);return [(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]}
+addEventListener('pointermove',e=>{if(busy)return;mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mp,cam);hover=PROJ.find(p=>ray.intersectObjects(p.hit,true).length>0)||null;R.domElement.style.cursor=hover?'pointer':'grab'});
+let down=null;addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+addEventListener('pointerup',e=>{if(!down||busy)return;const m=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(m<5&&hover)enter(hover)});
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function tween(dur,fn){return new Promise(res=>{const t0=performance.now();const f=()=>{const t=Math.min(1,(performance.now()-t0)/dur);fn(ease(t));t<1?requestAnimationFrame(f):res()};f()})}
+const back=document.getElementById('back'),fr=document.getElementById('fr'),fade=document.getElementById('fade'),hud=document.getElementById('hud'),tip=document.getElementById('tip');
+let openAmt=0;
+async function enter(P){cur=P;busy=true;ctl.enabled=false;hud.style.opacity=0;tip.style.opacity=0;nav.style.display='none';lab.style.opacity=0;
+ const p0=cam.position.clone(),t0=ctl.target.clone();SAVED={p:p0.clone(),t:t0.clone()};const tgt=P.RC.clone().setY(8);const dir=new THREE.Vector3(.55,.5,.67).normalize();
+ const p1=tgt.clone().addScaledVector(dir,120);
+ await tween(2200,k=>{cam.position.lerpVectors(p0,p1,k);ctl.target.lerpVectors(t0,tgt,k)});
+ await tween(1400,k=>{openAmt=k;P.roof.position.y=P.lift*k;P.mat.emissiveIntensity=P.em+.4*k});
+ fade.style.opacity=1;await new Promise(r=>setTimeout(r,700));
+ fr.src=P.page;await new Promise(r=>{fr.onload=r;setTimeout(r,6000)});fr.classList.add('on');back.style.display='block';fade.style.opacity=0}
+back.onclick=async()=>{fr.classList.remove('on');back.style.display='none';fade.style.opacity=1;await new Promise(r=>setTimeout(r,500));fr.src='about:blank';
+ PROJ.forEach(P=>{P.roof.position.y=0;P.mat.emissiveIntensity=P.em});cur=null;openAmt=0;cam.position.copy(SAVED.p);ctl.target.copy(SAVED.t);hud.style.opacity=1;nav.style.display='flex';tip.style.opacity=.65;ctl.enabled=true;busy=false;fade.style.opacity=0};
+addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);rt.setSize(Math.floor(innerWidth*PR),Math.floor(innerHeight*PR));pU.px.value.set(1/(innerWidth*PR),1/(innerHeight*PR));cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
+window.__rc=()=>{const v=RC.clone();v.y=9;v.project(cam);return [(v.x+1)/2,(1-v.y)/2]};if(DEPTH){S.overrideMaterial=new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:'void main(){\n#include <begin_vertex>\n#include <project_vertex>\n}',fragmentShader:'void main(){float v=gl_FragCoord.z;vec3 e=fract(v*vec3(1.,255.,65025.));e-=e.yzz*vec3(1./255.,1./255.,0.);gl_FragColor=vec4(e,1.);}'});S.background=new THREE.Color(0xffffff);R.setClearColor(0xffffff,1);S.fog=null;cam.near=380;cam.far=1300;cam.updateProjectionMatrix();R.toneMapping=THREE.NoToneMapping;R.shadowMap.enabled=false;document.querySelectorAll('canvas~*,#hud,#tip,#grain,#vig').forEach(e=>e.style.display='none')}
+if(location.search.includes('clean'))document.querySelectorAll('#hud,#tip,#grain,#vig').forEach(e=>e.style.display='none');
+if(location.search.includes('close')){const Q=location.search.includes('bulgur')?BC:RC;cam.position.copy(Q).add(new THREE.Vector3(55,40,75));ctl.target.copy(Q).setY(8)}
+const clock=new THREE.Clock();
+R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),T=clock.elapsedTime;
+ mover.forEach(o=>{o.d+=o.v*dt;const q=at(o.r,o.d);const s=Math.sign(o.v);const off=o.car?o.off*s:o.off;o.m.position.set(q.x+q.nx*off,o.car?.35:.35+(o.car?0:Math.abs(Math.sin(T*6+o.ph))*.08),q.z+q.nz*off);o.m.rotation.y=Math.atan2(-q.dz*s,q.dx*s)})
+ if(tramM){const q=at(tr,(T*14)%tr.len);tramM.position.set(q.x,.5,q.z);tramM.rotation.y=Math.atan2(-q.dz,q.dx)}
+ HOLOS.forEach(h=>{h.rings.forEach((r,i)=>{const k=((T*.5+i/3)%1);r.scale.setScalar(.6+k*1.1);r.material.opacity=.75*(1-k)});h.arrow.position.y=32+Math.sin(T*2)*3;h.arrow.rotation.y=T*1.5;h.beam.material.opacity=.18+.06*Math.sin(T*2)});
+ PROJ.forEach(P=>{const [x,y]=proj(P.RC.clone().setY(40));P.pin.style.left=x+'px';P.pin.style.top=y+'px';P.pin.style.opacity=busy?0:1});
+ if(!busy){if(hover){if(labFor!==hover){lab.innerHTML=hover.html;labFor=hover}const [x,y]=proj(hover.RC.clone().setY(30));lab.style.left=x+'px';lab.style.top=y+'px';lab.style.opacity=1}else lab.style.opacity=0}
+ {const tx=Math.round(ctl.target.x/12)*12,tz=Math.round(ctl.target.z/12)*12;sun.target.position.set(tx,0,tz);sun.position.set(tx+130,360,tz+200);sun.target.updateMatrixWorld()}
+ ctl.update();if(DEPTH||!PAINT){R.render(S,cam)}else{R.setRenderTarget(rt);R.render(S,cam);R.setRenderTarget(null);R.render(pS,pC)}});
+</script></body></html>

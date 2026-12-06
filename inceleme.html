@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="tr"><head>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yakından incele — Rare Works</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}
+body{background:#fff;color:#171313;font-family:"Inter Tight","Helvetica Neue",Arial,sans-serif;font-weight:300;-webkit-font-smoothing:antialiased}
+#v{position:fixed;inset:0}
+.top{position:fixed;left:24px;top:22px;z-index:20;pointer-events:none}
+.top b{display:block;font-weight:500;font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.top span{display:block;margin-top:5px;font-size:12px;color:#4a4143}
+.back{position:fixed;right:24px;top:20px;z-index:20;padding:8px 16px;border-radius:99px;background:#fff;border:1px solid rgba(23,19,19,.18);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#171313;text-decoration:none;box-shadow:0 8px 18px -12px rgba(24,22,16,.5)}
+.back:hover{background:#7a1e30;color:#fff;border-color:#7a1e30}
+.hint{position:fixed;left:0;right:0;bottom:20px;text-align:center;z-index:20;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8a8486;pointer-events:none}
+.ld{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8a8486;background:#fff;transition:opacity .6s;pointer-events:none}
+.ld.off{opacity:0}
+.mkt{display:none}
+</style></head><body>
+<div id="v"></div>
+<div class="top"><b id="t" lang="en"></b><span id="d"></span></div>
+<a class="back" id="bk" href="rare31.html">&larr; Back</a>
+<div class="hint">Drag: rotate &nbsp;·&nbsp; Scroll: zoom &nbsp;·&nbsp; Right-drag: pan</div>
+<div class="ld" id="ld">Loading…</div>
+<script type="module">
+import {createViewer} from "./mk.js?v=1206b";
+var m=+(new URLSearchParams(location.search).get('m')||3);
+var T={3:['Exhibition clusters','Three time capsules.'],0:['Reading room','The library hall.'],1:['Drawing Studio','The design area: where the collection is drawn.'],2:['Pop-Up Store','The community area: young brands under the arches.'],4:['Design Studio','The design studio on the ground floor.']};
+var fr=new URLSearchParams(location.search).get('from');if(fr&&/^[a-z0-9_]+\.html$/.test(fr))document.getElementById('bk').href=fr;
+document.getElementById('t').textContent=T[m]?T[m][0]:'';document.getElementById('d').textContent=T[m]?T[m][1]:'';
+createViewer(document.getElementById('v'),m,{free:true,onready:function(){document.getElementById('ld').classList.add('off')}});
+setTimeout(function(){document.getElementById('ld').classList.add('off')},25000);
+</script></body></html>

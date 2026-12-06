@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rare Works — Yaren Özenbaş</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#171313;--rose:#b16e77;--wine:#7b3a40;--sans:"Inter Tight","Helvetica Neue",Arial,sans-serif;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:#fff;color:var(--ink);font-family:var(--sans);font-weight:300;-webkit-font-smoothing:antialiased;overflow:hidden}
+a{color:inherit;text-decoration:none}
+.page{position:relative;height:100vh;min-height:560px;overflow:hidden}
+.corner{position:absolute;z-index:60;font-size:10px;letter-spacing:.16em;text-transform:uppercase;line-height:1.7}
+.corner i{font-style:normal;color:var(--rose)}
+.tl{left:clamp(14px,2vw,30px);top:clamp(14px,2vw,26px)}.tr{right:clamp(14px,2vw,30px);top:clamp(14px,2vw,26px);text-align:right}
+.top{position:absolute;left:0;right:0;top:clamp(14px,2vw,26px);display:flex;justify-content:center;pointer-events:none;z-index:60}.top img{height:26px}
+.nav,.cn{position:absolute;top:clamp(58px,8vh,82px);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;z-index:60}
+.nav{left:clamp(14px,2vw,30px)}.cn{right:clamp(14px,2vw,30px)}.nav:hover,.cn:hover{color:var(--rose)}
+/* left column: project info, swapped for the frame caption on hover */
+.info,.cap{position:absolute;left:50vw;top:19vh;width:21vw;transition:opacity .5s,transform .6s cubic-bezier(.2,.7,.2,1);z-index:5;pointer-events:none}
+.info h4{margin:0 0 6px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--rose);font-weight:400}
+.info p{margin:0 0 18px;font-size:clamp(10.5px,1.4vh,12.5px);line-height:1.65;color:#4a4547}
+.info .q{font-size:clamp(12px,1.6vh,15px);color:var(--wine);line-height:1.25;font-weight:200}
+.page.h .info{opacity:0;transform:translateY(-8px)}
+.cap{opacity:0;transform:translateY(10px)}.page.h .cap{opacity:1;transform:none}
+.cap .no{font-size:9px;letter-spacing:.18em;color:var(--ink)}.cap .no span{color:#b9b3b4}
+.cap .nm{font-family:var(--sans);font-weight:300;font-size:clamp(13px,1.7vh,15px);line-height:1.25;margin:8px 0 7px;letter-spacing:0}
+.cap .nm i{font-style:italic}
+.cap .sb{font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:#5a5456}
+.cap .vw{display:inline-block;margin-left:14px;border-bottom:1px solid var(--ink);color:var(--ink);padding-bottom:1px}
+.stage{position:absolute;inset:0;perspective:1100px;perspective-origin:24% 52%}
+.fac{position:absolute;left:75vw;top:21vh;width:21.5vw;transition:opacity .5s}.fac img{width:100%;display:block}.fac small{display:block;margin-top:8px;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#8a8486}.page.h .fac{opacity:.15}
+.world{position:absolute;left:0;top:0;width:100%;height:100%;transform-style:preserve-3d;will-change:transform}
+.fr{position:absolute;left:0;top:0;pointer-events:none;transform-style:flat;transition:filter .6s,opacity .6s}
+.fr .in{width:100%;height:100%;border-radius:3px;overflow:hidden;box-shadow:0 18px 36px -20px rgba(24,22,16,.38);background:#fff}
+.fr img{width:100%;height:100%;display:block;object-fit:cover}
+.page.h .fr:not(.on){filter:grayscale(1);opacity:.22}
+.hint{position:absolute;left:clamp(14px,3vw,46px);bottom:clamp(14px,2vw,26px);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#8a8486;z-index:6}
+.lb{position:fixed;inset:0;z-index:80;background:rgba(255,255,255,.97);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .4s;cursor:zoom-out}
+.lb.on{opacity:1;pointer-events:auto}.lb img{max-width:92vw;max-height:88vh}
+
+/* technical drawings as folder cards */
+.folders{position:absolute;left:50vw;top:55vh;display:flex;gap:1.2vw;z-index:8}
+.fo{position:relative;width:15vw;height:35vh;min-width:150px;border-radius:22px;padding:4px;cursor:pointer;color:var(--fg);background:var(--ring);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.fo:hover{transform:translateY(-4px)}
+.fo .bd{position:relative;width:100%;height:100%;border-radius:19px;overflow:hidden;background:var(--bg)}
+.fo .im{position:absolute;left:0;right:0;top:0;height:66%;background:#fff var(--img) center/cover no-repeat;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.fo:hover .im{transform:scale(1.06)}
+.fo .fr2{position:absolute;left:0;right:0;top:30%;bottom:0;transition:top .65s cubic-bezier(.2,.7,.2,1)}
+.fo:hover .fr2{top:58%}
+.fo .fr2::before{content:"";position:absolute;left:0;top:0;width:56%;height:14%;min-height:30px;background:var(--bg);border-radius:16px 16px 0 0;transform:translateY(-99%)}
+.fo .fr2::after{content:"";position:absolute;inset:0;background:var(--bg);border-radius:0 16px 0 0}
+.fo .fr2 span{position:absolute;left:8%;top:-14%;z-index:2;font-size:clamp(20px,3vh,32px);font-weight:200;letter-spacing:.02em}
+.fo .ar2{position:absolute;right:9%;top:2%;z-index:2;font-size:13px;transition:transform .5s}
+.fo:hover .ar2{transform:translate(3px,-3px)}
+.fo .tx{position:absolute;left:8%;right:8%;bottom:7%;z-index:3}
+.fo .tx b{display:block;font-weight:400;font-size:clamp(11px,1.5vh,13px);line-height:1.3}
+.fo .tx i{display:block;font-style:normal;font-size:clamp(9px,1.2vh,11px);line-height:1.45;opacity:.6;margin-top:3px}
+.fo.a{--bg:#7b3a40;--ring:#5e2a30;--fg:#fff}.fo.b{--bg:#f3eceb;--ring:#dccaca;--fg:#171313}.fo.c{--bg:#1c1819;--ring:#0d0b0b;--fg:#fff}
+</style></head><body>
+<main class="page" id="page">
+ <div class="corner tl">Rare Works<br><i>Library &amp; Museum</i></div>
+ <div class="corner tr">Beyazıt · İstanbul<br><i>Graduation project 2026</i></div>
+ <div class="top"><img src="a/rare_logo.png" alt="Rare Works"></div>
+ <a class="nav" href="home.html" data-back>← All projects</a>
+ <a class="cn" href="mailto:imyarenozenbas@gmail.com" target="_blank" rel="noopener">Contact</a>
+ <div class="info"><h4>Scenario</h4><p>A rare books library and museum in a historic building in Beyazıt, open to researchers, students and visitors of the old city.</p><h4>Concept</h4><p>The building and its collections hold the past, while modular displays, digital content and reversible interventions bring it into today.</p><div class="q">What if a museum could stop time?</div></div>
+ <div class="cap" id="cap"><div class="no" id="cn"></div><div class="nm" id="nm"></div><div class="sb"><span id="sb"></span><a class="vw" id="vw">View +</a></div></div>
+ <div class="fac"><img src="a/rare_facade.png" alt="Rare Works facade"><small>The building · Beyazıt</small></div>
+ <div class="folders">
+  <div class="fo a" data-s="a/rare_plan_f.png" style="--img:url(a/rare_plan_f.png)"><div class="bd"><div class="im"></div><div class="fr2"><span>01</span></div><div class="ar2" style="position:absolute;right:9%;top:31%;z-index:4;color:#fff">↗</div><div class="tx"><b>Plans</b><i>Plan 1/20 · Permanent exhibition</i></div></div></div>
+  <div class="fo b" data-s="a/rare_sections_f.png" style="--img:url(a/rare_sections_f.png)"><div class="bd"><div class="im"></div><div class="fr2"><span>02</span></div><div class="ar2" style="position:absolute;right:9%;top:31%;z-index:4">↗</div><div class="tx"><b>Sections</b><i>Sections A–A · B–B</i></div></div></div>
+  <div class="fo c" data-s="a/rare_axon.png" style="--img:url(a/rare_axon.png)"><div class="bd"><div class="im"></div><div class="fr2"><span>03</span></div><div class="ar2" style="position:absolute;right:9%;top:31%;z-index:4;color:#fff">↗</div><div class="tx"><b>Axonometric</b><i>Living Time · glass capsules</i></div></div></div>
+ </div>
+ <div class="stage"><div class="world" id="world"></div></div>
+ <div class="hint">Hover a frame</div>
+</main>
+<script>
+(function(){
+var P=document.getElementById('page'),Wd=document.getElementById('world');
+// x,y,z in a 1440x900 reference, w = frame width
+var D=[
+ {s:'a/rare_reading.jpg',q:1.5,w:300,x:-30,y:-20,z:50,a:'Reading room',b:'Render — Interior'},
+ {s:'a/rare_study.jpg',q:1.5,w:240,x:215,y:-205,z:-90,a:'Permanent exhibition · Study',b:'Render — Interior'},
+ {s:'a/rare_salon.jpg',q:1.5,w:260,x:-250,y:195,z:-20,a:'Permanent exhibition · Salon',b:'Render — Interior'},
+ {s:'a/rare_shop.jpg',q:1.5,w:230,x:195,y:155,z:120,a:'Museum shop',b:'Render — Interior'},
+ {s:'a/rare_cafe.jpg',q:1.5,w:220,x:-285,y:-215,z:-170,a:'Café',b:'Render — Interior'}];
+var lb=document.createElement('div');lb.className='lb';lb.innerHTML='<img alt="">';document.body.appendChild(lb);
+function show(d){lb.firstChild.src=d.s;lb.classList.add('on')}
+lb.addEventListener('click',function(){lb.classList.remove('on')});addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on')});
+var cur=null,N=D.length,S=1;function lbOn(){return lb.classList.contains('on')}
+function fmt(n){return (n<10?'0':'')+n}
+D.forEach(function(d,i){var e=document.createElement('div');e.className='fr';
+ e.innerHTML='<div class="in"><img src="'+d.s+'" alt=""></div>';d.e=e;d.k=0;d.o=0;d.t=0;Wd.appendChild(e);
+});
+document.getElementById('vw').addEventListener('click',function(){if(cur!==null)show(D[cur])});
+function set(){var on=cur!==null;P.classList.toggle('h',on);D.forEach(function(d,i){d.e.classList.toggle('on',i===cur)});
+ if(on){var d=D[cur],w=d.a.split(' '),last=w.pop();document.getElementById('cn').innerHTML=fmt(cur+1)+' <span>/ '+fmt(N)+'</span>';
+  document.getElementById('nm').innerHTML=(w.length?w.join(' ')+' ':'')+'<i>'+last+'</i>';document.getElementById('sb').textContent=d.b}}
+var mx=0,my=0,cx=0,cy=0,dz=0,tz=0,t0=performance.now(),born=performance.now();
+var px_=-1,py_=-1;
+addEventListener('mousemove',function(e){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;px_=e.clientX;py_=e.clientY});
+document.addEventListener('mouseleave',function(){px_=-1});
+function pick(){var best=null,bz=-1e9;D.forEach(function(d,i){var r=d.e.getBoundingClientRect();if(px_>=r.left&&px_<=r.right&&py_>=r.top&&py_<=r.bottom){var z=d.z+(i===cur?500:0);if(z>bz){bz=z;best=i}}});
+ if(px_>=0&&px_<=300&&py_>=innerHeight*.15&&py_<=innerHeight*.5&&cur!==null&&px_<innerWidth*.28&&false)return cur;return best}
+addEventListener('click',function(){if(cur!==null&&!lb.classList.contains('on'))show(D[cur])});
+addEventListener('wheel',function(e){tz=Math.max(-160,Math.min(320,tz-e.deltaY*.5))},{passive:true});
+(function f(now){var pk=pick();if(pk!==cur&&(!lbOn())){cur=pk;set()}document.body.style.cursor=cur!==null?'pointer':'';var W=innerWidth,H=innerHeight;S=Math.min(W/1440,H/900)*.88;var ox=W*.25,oy=H*.54,tt=(now-born)/1000,ax=Math.sin(tt*.2)*.35,ay=Math.cos(tt*.16)*.25;
+ cx+=(mx+ax-cx)*.06;cy+=(my+ay-cy)*.06;dz+=(tz-dz)*.08;
+ Wd.style.transform='translate3d(0,0,'+dz+'px)';
+ D.forEach(function(d,i){var el=(now-born)/1000-.2-i*.09,a=Math.max(0,Math.min(1,el/.9));d.o+=((i===cur?1:0)-d.o)*.12;
+  var ez=1-Math.pow(1-a,3),ph,zz,w=d.w*S,h=w/d.q,
+  // camera swing: rotate the whole cloud around its centre by shifting each frame in x/y by its depth
+  ph=i*1.7,px=ox+(d.x*S)+(-cx*d.z*.34*S)+Math.sin(tt*.38+ph)*34*S,py=oy+(d.y*S)+(-cy*d.z*.26*S)+Math.cos(tt*.31+ph*1.3)*26*S,zz=d.z+Math.sin(tt*.27+ph)*70;
+  var e=d.e;e.style.width=w+'px';e.style.height=h+'px';e.style.opacity=(cur===null?ez:null);
+  e.style.transform='translate3d('+(px-w/2)+'px,'+(py-h/2+(1-ez)*40)+'px,'+(zz*S+d.o*70)+'px) rotateY('+(cx*10+Math.sin(tt*.3+i)*2)+'deg) rotateX('+(-cy*7+Math.cos(tt*.26+i)*1.5)+'deg) scale('+(.9+.1*ez+d.o*.03)+')';
+  if(cur!==null)e.style.opacity=''});
+ requestAnimationFrame(f)})(performance.now());
+[].forEach.call(document.querySelectorAll('.fo'),function(f){f.addEventListener('click',function(e){e.stopPropagation();lb.firstChild.src=f.dataset.s;lb.classList.add('on')})});
+[].forEach.call(document.querySelectorAll('a[data-back]'),function(a){a.addEventListener('click',function(ev){if(parent!==window){ev.preventDefault();parent.postMessage({close:true},'*')}})});
+})();
+</script></body></html>

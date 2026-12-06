@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rare Works</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:ui-monospace,Menlo,monospace;color:#4a352c;user-select:none}
+#scene{position:fixed;inset:0;perspective:1100px;perspective-origin:50% 50%;overflow:hidden;cursor:grab}
+#scene.drag{cursor:grabbing}
+#world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.it{position:absolute;left:0;top:0;backface-visibility:hidden;border-radius:10px;box-shadow:0 18px 40px #6b4a3a22,0 3px 8px #6b4a3a1a;background:#fff;overflow:hidden;cursor:pointer;transition:box-shadow .35s}
+.it img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
+.it:hover{box-shadow:0 30px 70px #c4673a55}
+#mk{position:absolute;left:0;top:0;border-radius:22px;background:#fffaf5;box-shadow:0 30px 80px #b9855a33,0 4px 14px #b9855a22;overflow:hidden}
+#mk iframe{width:100%;height:100%;border:0;pointer-events:none}
+#mk.live iframe{pointer-events:auto}
+#mk .cap{position:absolute;left:0;right:0;bottom:0;padding:14px 20px;background:linear-gradient(transparent,#fffaf5ee 60%);font-size:11px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+#mk:hover .cap{color:#c4673a}
+#hud{position:fixed;left:28px;top:24px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;line-height:1.7;z-index:60;pointer-events:none}
+#hud b{font-size:15px;letter-spacing:.2em;display:block}
+#back{position:fixed;left:28px;bottom:24px;z-index:60;cursor:pointer;font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:#fffdf9;border:1px solid #d9b38c;border-radius:20px;padding:8px 16px;color:inherit;text-decoration:none}
+#hint{position:fixed;right:28px;bottom:24px;font-size:11px;letter-spacing:.12em;opacity:.55;z-index:60;pointer-events:none}
+#lb{position:fixed;inset:0;background:#fffffff2;display:none;z-index:80;align-items:center;justify-content:center;cursor:zoom-out}
+#lb img{max-width:92vw;max-height:90vh;border-radius:10px;box-shadow:0 30px 80px #6b4a3a33}
+#full{position:fixed;inset:0;z-index:90;display:none;background:#fff}
+#full iframe{width:100%;height:100%;border:0}
+#fb{position:fixed;left:28px;top:24px;z-index:95;display:none;cursor:pointer;font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:#fffdf9cc;border:1px solid #d9b38c;border-radius:20px;padding:8px 16px}
+</style></head><body>
+<div id="hud"><b>Rare Works</b>nadir eserler kütüphanesi &amp; müze · beyazıt<br>bitirme projesi · 2026</div>
+<a id="back" href="map.html" style="display:none">← harita</a><script>if(window.parent===window)document.getElementById("back").style.display=""</script><div id="hint">tekerlek: yaklaş / uzaklaş · sürükle: etrafına bak · tıkla: büyüt</div>
+<div id="scene"><div id="world"></div></div><div id="lb"></div><div id="full"><iframe id="ff"></iframe></div><div id="fb">← oda</div>
+<div id="mini" style="position:fixed;right:28px;top:24px;z-index:60;font-size:11px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;background:#fffdf9;border:1px solid #d9b38c;border-radius:20px;padding:8px 16px">uzaklaş ↺</div>
+<script>
+const SC=document.getElementById('scene'),W=document.getElementById('world');const P=1100;
+const full=document.getElementById('full'),fb=document.getElementById('fb');
+fb.onclick=()=>{full.style.display='none';fb.style.display='none';document.getElementById('ff').src='about:blank'};
+// merkez maket (z=0 düzlemi)
+const mk=document.createElement('div');mk.id='mk';const mw=1000,mh=720;Object.assign(mk.style,{width:mw+'px',height:mh+'px',transform:`translate3d(${-mw/2}px,${-mh/2}px,0)`});
+mk.innerHTML='<iframe loading="lazy" src="maket.html?solo#0"></iframe><div class="cap">okuma odası maketi — yaklaş, içine gir</div>';W.appendChild(mk);
+mk.querySelector('.cap').onclick=()=>{document.getElementById('ff').src='maket.html?solo#0';full.style.display='block';fb.style.display='block'};
+const L=[['pg04',560],['pg05',620],['r1',520],['pg06',560],['pg07',620],['r2',520],['pg08',560],['pg09',620],['r3',520],['r4',520],['pg10',560],['pg11',560],['r5',480],['pg12',560],['r6',500],['pg13',620],['r7',500],['pg14',620],['pg15',620],['pg16',560],['r8',520]];
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const items=[];
+L.forEach(([f,w],i)=>{const side=i%2?1:-1;const ang=i*2.399;const rad=1050+rnd()*650;
+ let x=Math.cos(ang)*rad,y=Math.sin(ang)*rad*.5;if(Math.abs(x)<760)x=side*(760+rnd()*500);
+ const z=-2400+i*(2700/L.length)+rnd()*150;
+ const d=document.createElement('div');d.className='it';d.style.width=w+'px';d.innerHTML=`<img src="rw/${f}.jpg">`;
+ const ry=(x>0?-1:1)*(14+rnd()*16),rx=(rnd()-.5)*10,rz=(rnd()-.5)*6;
+ d.onclick=()=>{if(moved>6)return;const lb=document.getElementById('lb');lb.innerHTML=`<img src="rw/${f}.jpg">`;lb.style.display='flex'};
+ W.appendChild(d);items.push({d,x,y,z,w,ry,rx,rz,ph:rnd()*6})});
+document.getElementById('lb').onclick=e=>e.currentTarget.style.display='none';
+let D=-450,tD=-450,yaw=0,pit=0,tyaw=0,tpit=0,dr=false,sx,sy,oy,op,moved=0;
+const DMIN=-1100,DMAX=P-260;
+addEventListener('wheel',e=>{if(e.target.closest('#mk.live iframe,#full'))return;tD=Math.max(DMIN,Math.min(DMAX,tD-e.deltaY*1.4))},{passive:true});
+addEventListener('pointerdown',e=>{if(e.target.closest('#back,#lb,#full,#fb,#mini,#mk.live iframe'))return;dr=true;moved=0;sx=e.clientX;sy=e.clientY;oy=tyaw;op=tpit;SC.classList.add('drag')});
+addEventListener('pointermove',e=>{if(!dr)return;moved=Math.hypot(e.clientX-sx,e.clientY-sy);tyaw=Math.max(-32,Math.min(32,oy+(e.clientX-sx)*.12));tpit=Math.max(-18,Math.min(18,op-(e.clientY-sy)*.1))});
+addEventListener('pointerup',()=>{dr=false;SC.classList.remove('drag');setTimeout(()=>moved=0,60)});
+document.getElementById('mini').onclick=()=>{tD=-450;tyaw=0;tpit=0};
+function tick(t){D+=(tD-D)*.07;yaw+=(tyaw-yaw)*.08;pit+=(tpit-pit)*.08;
+ W.style.transform=`translateZ(${D}px) rotateX(${pit}deg) rotateY(${yaw}deg)`;
+ items.forEach(o=>{const dep=P-(D+o.z);const fl=Math.sin(t/1400+o.ph)*10;
+  o.d.style.transform=`translate3d(${o.x-o.w/2}px,${o.y+fl}px,${o.z}px) rotateY(${o.ry}deg) rotateX(${o.rx}deg) rotateZ(${o.rz}deg)`;
+  const near=Math.min(1,Math.max(0,(dep-120)/380)),far=Math.min(1,Math.max(.12,1-(dep-2200)/2600));o.d.style.opacity=near*far;o.d.style.pointerEvents=near>.6?'auto':'none'});
+ const mdep=P-D;mk.classList.toggle('live',mdep<760);mk.style.opacity=Math.min(1,Math.max(0,(mdep-100)/300));
+ requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+</script></body></html>

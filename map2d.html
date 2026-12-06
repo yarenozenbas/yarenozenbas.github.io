@@ -1,0 +1,57 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yaren Özenbaş — Evren</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f3e6df;font-family:ui-monospace,Menlo,monospace;color:#3a2a28}
+#stage{position:fixed;inset:0;overflow:hidden}
+#map{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;touch-action:none;cursor:grab}
+#map.drag{cursor:grabbing}
+#hot{transform:scale(var(--inv,1));transform-origin:0 0}
+#map img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+#hot{position:absolute;left:51.7%;top:37.2%;width:0;height:0}
+#hot i{pointer-events:none;position:absolute;left:-28px;top:-28px;width:56px;height:56px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #f2631f88;animation:p 2.4s ease-out infinite;opacity:0}
+#hot i:nth-child(2){animation-delay:1.2s}
+@keyframes p{0%{transform:scale(.35);opacity:.95}100%{transform:scale(1.5);opacity:0}}
+#hot b{pointer-events:none;position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:#f2631f;border:3px solid #fff;box-shadow:0 2px 10px #7a2e3566;cursor:pointer;transition:transform .25s}
+#hot:hover b,#hot.h b{transform:scale(1.35)}
+#lab{position:absolute;left:0;top:-48px;transform:translateX(-50%);background:#fffdf9;border:1px solid #e3cfc7;border-radius:3px;padding:8px 14px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;box-shadow:0 6px 22px #b9855a33;opacity:0;transition:opacity .25s;pointer-events:none}
+#lab small{display:block;opacity:.6;letter-spacing:.06em;text-transform:none;margin-top:2px}
+#hot:hover #lab,#hot.h #lab{opacity:1}
+#hit{z-index:5;position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;cursor:pointer}
+#hud{position:fixed;left:20px;top:18px;padding:10px 14px;background:#fffaf6d9;border-radius:3px;pointer-events:none;z-index:6;font-size:11px;letter-spacing:.14em;text-transform:uppercase;line-height:1.7;text-shadow:0 0 12px #fff8}
+#hud b{font-size:15px;letter-spacing:.2em;display:block}
+#tip{position:fixed;left:20px;bottom:18px;padding:7px 12px;background:#fffaf6d9;border-radius:3px;z-index:6;font-size:11px;letter-spacing:.12em;opacity:.85;pointer-events:none}
+#fade{position:fixed;inset:0;background:#f4efe8;opacity:0;pointer-events:none;transition:opacity .7s;z-index:25}
+#fr{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;transition:opacity .9s;background:#fff;z-index:20}
+#fr.on{opacity:1;pointer-events:auto}
+#back{position:fixed;left:28px;bottom:24px;z-index:30;display:none;cursor:pointer;font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:#fffdf9cc;border:1px solid #cfc7bd;border-radius:3px;padding:8px 16px;color:inherit}
+</style></head><body>
+<div id="stage"><div id="map"><img src="harita.jpg" alt="Beyazıt haritası" draggable="false">
+ <div id="hot"><i></i><i></i><div id="hit"></div><b></b><div id="lab">Rare Works<small>mağaza · müze · okuma odası</small></div></div></div></div>
+<div id="hud"><b>Yaren Özenbaş</b>İstanbul · Beyazıt<br>iç mimarlık · seçilmiş işler</div>
+<div id="tip">sürükle: gez · tekerlek: yakınlaş · turuncu noktaya tıkla</div>
+<div id="back">← harita</div><div id="fade"></div><iframe id="fr"></iframe>
+<script>
+const map=document.getElementById('map'),hot=document.getElementById('hot'),fr=document.getElementById('fr'),fade=document.getElementById('fade'),back=document.getElementById('back'),tip=document.getElementById('tip'),hud=document.getElementById('hud');
+const HX=.517,HY=.372,AR=2736/1536;let W,H,x=0,y=0,s=1,busy=false,vx=0,vy=0,raf=0;
+function size(){const w=innerWidth,h=innerHeight;W=Math.max(w,h*AR);H=W/AR;map.style.width=W+'px';map.style.height=H+'px'}
+function clamp(){const w=innerWidth,h=innerHeight;x=Math.min(0,Math.max(w-W*s,x));y=Math.min(0,Math.max(h-H*s,y))}
+function apply(){clamp();map.style.transform=`translate(${x}px,${y}px) scale(${s})`;hot.style.setProperty('--inv',1/s)}
+function init(){size();s=1;x=(innerWidth-W)/2;y=(innerHeight-H)/2;apply()}
+addEventListener('resize',()=>{size();apply()});init();
+function zoomAt(cx,cy,ns){ns=Math.min(3.2,Math.max(1,ns));const k=ns/s;x=cx-(cx-x)*k;y=cy-(cy-y)*k;s=ns;apply()}
+addEventListener('wheel',e=>{if(busy)return;e.preventDefault();zoomAt(e.clientX,e.clientY,s*Math.exp(-e.deltaY*.0015))},{passive:false});
+const ptr=new Map();let moved=0,pd=0,lx=0,ly=0;
+let downHit=false;map.addEventListener('pointerdown',e=>{if(busy)return;downHit=e.target.id==='hit';map.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;lx=e.clientX;ly=e.clientY;vx=vy=0;cancelAnimationFrame(raf);map.classList.add('drag');if(ptr.size==2){const [a,b]=[...ptr.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+map.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId)||busy)return;ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptr.size==2){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,s*d/pd);pd=d;moved=99;return}
+ const dx=e.clientX-lx,dy=e.clientY-ly;moved+=Math.abs(dx)+Math.abs(dy);x+=dx;y+=dy;vx=dx;vy=dy;lx=e.clientX;ly=e.clientY;apply()});
+function end(e){const was=ptr.size===1&&downHit&&moved<=6&&e.type==='pointerup';ptr.delete(e.pointerId);if(was){map.classList.remove('drag');enter();return}if(!ptr.size){map.classList.remove('drag');const f=()=>{if(Math.abs(vx)+Math.abs(vy)<.3)return;x+=vx;y+=vy;vx*=.93;vy*=.93;apply();raf=requestAnimationFrame(f)};f()}}
+map.addEventListener('pointerup',end);map.addEventListener('pointercancel',end);
+function go(tx,ty,ts,ms,done){const x0=x,y0=y,s0=s,t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;s=s0+(ts-s0)*e;x=x0+(tx-x0)*e;y=y0+(ty-y0)*e;map.style.transform=`translate(${x}px,${y}px) scale(${s})`;hot.style.setProperty('--inv',1/s);if(k<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)}
+function enter(){if(busy||moved>6)return;busy=true;cancelAnimationFrame(raf);hot.style.transition='opacity .3s';hot.style.opacity=0;tip.style.opacity=0;hud.style.opacity=0;
+ const ts=Math.max(s,3.2);go(innerWidth/2-HX*W*ts,innerHeight/2-HY*H*ts,ts,1500);
+ setTimeout(()=>{fade.style.opacity=1},1100);
+ setTimeout(()=>{fr.src='rare.html';fr.onload=()=>{fr.classList.add('on');back.style.display='block';setTimeout(()=>{fade.style.opacity=0},150)}},1850)}
+
+back.onclick=()=>{fade.style.opacity=1;setTimeout(()=>{fr.classList.remove('on');fr.removeAttribute('src');back.style.display='none';init();hot.style.opacity=1;tip.style.opacity=.85;hud.style.opacity=1;busy=false;fade.style.opacity=0},750)};
+</script></body></html>

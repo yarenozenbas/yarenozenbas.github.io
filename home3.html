@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yaren Özenbaş — Interior Architect</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400&family=Mrs+Saint+Delafield&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#171313;--rose:#b16e77;--sans:"Inter Tight","Helvetica Neue",Arial,sans-serif;--sign:"Mrs Saint Delafield","Snell Roundhand",cursive;--serif:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:#faf6f2;color:var(--ink);font-family:var(--sans);font-weight:300;-webkit-font-smoothing:antialiased;overflow:hidden}
+a{color:inherit;text-decoration:none}
+.top,.bot{position:absolute;left:0;right:0;display:flex;justify-content:space-between;padding:0 clamp(18px,2.6vw,40px);font-size:10px;letter-spacing:.16em;text-transform:uppercase;line-height:1.7;z-index:5}
+.top{top:clamp(16px,2.2vw,30px)}.bot{bottom:clamp(16px,2vw,26px)}
+.top i,.bot i{font-style:normal;color:var(--rose)}.top .r,.bot .r{text-align:right}
+.nav{display:flex;gap:clamp(18px,2.4vw,40px)}.nav a:hover{color:var(--rose)}
+.logo{position:absolute;left:0;right:0;top:clamp(60px,10vh,100px);text-align:center;font-family:var(--sign);font-size:clamp(54px,5.6vw,88px);line-height:.8;transform:rotate(-4deg);z-index:4}
+.list{position:absolute;left:clamp(18px,2.6vw,40px);right:clamp(18px,2.6vw,40px);top:50%;transform:translateY(-38%);border-top:1px solid rgba(23,19,19,.14)}
+.p{display:grid;grid-template-columns:70px 1fr auto auto;align-items:baseline;gap:clamp(12px,2vw,36px);padding:clamp(12px,2vh,22px) 0;border-bottom:1px solid rgba(23,19,19,.14);transition:padding .5s cubic-bezier(.2,.7,.2,1),color .4s;opacity:0;transform:translateY(16px);animation:in 1s cubic-bezier(.2,.7,.2,1) forwards}
+.p:nth-child(2){animation-delay:.12s}.p:nth-child(3){animation-delay:.24s}
+@keyframes in{to{opacity:1;transform:none}}
+.p i{font-style:normal;font-size:10px;letter-spacing:.2em;color:var(--rose)}
+.p b{font-family:var(--serif);font-weight:300;font-size:clamp(26px,3.2vw,52px);line-height:1;letter-spacing:-.01em;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.p span{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#8a8486}
+.p em{font-style:normal;font-size:10.5px;letter-spacing:.16em;color:#8a8486}
+.list:hover .p{color:#b8b0aa}.list .p:hover{color:var(--ink)}.p:hover b{transform:translateX(14px)}.p:hover i{color:var(--rose)}
+#pv{position:fixed;left:0;top:0;width:clamp(220px,24vw,380px);aspect-ratio:4/5;border-radius:3px;overflow:hidden;pointer-events:none;z-index:6;opacity:0;transform:translate(-50%,-50%) scale(.92);transition:opacity .35s ease,transform .5s cubic-bezier(.2,.7,.2,1);box-shadow:0 30px 60px rgba(70,40,30,.22)}
+#pv.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}#pv img.on{opacity:1}
+@media(max-width:700px){.p{grid-template-columns:34px 1fr}.p span,.p em{display:none}#pv{display:none}}
+</style></head><body>
+<div class="top"><div>Selected works<br><i>2025 — 2026</i></div><div class="nav"><a href="#">Work</a><a href="#">About</a><a href="#">Resume</a><a href="#">Contact</a></div><div class="r">Interior architect<br>İstanbul</div></div>
+<a class="logo" href="home3.html">Yaren</a>
+<div class="list" id="list">
+<a class="p" href="rare33.html" data-i="0"><i>01</i><b>Rare Works</b><span>Library &amp; Museum</span><em>2026</em></a>
+<a class="p" href="fashion15.html" data-i="1"><i>02</i><b>Fashionworks</b><span>Co-working</span><em>2025</em></a>
+<a class="p" href="shoreline10.html" data-i="2"><i>03</i><b>Shoreline</b><span>Residential + commercial</span><em>2025</em></a>
+</div>
+<div id="pv"><img src="a/hm_rare.jpg" alt=""><img src="a/hm_fw.jpg" alt=""><img src="a/hm_shore.jpg" alt=""></div>
+<div class="bot"><div>Interior architecture<br><i>Colour · texture · material</i></div><div class="r">3 projects</div></div>
+<script>
+var pv=document.getElementById('pv'),im=pv.querySelectorAll('img'),x=innerWidth/2,y=innerHeight/2,tx=x,ty=y;
+document.querySelectorAll('.p').forEach(function(p){
+ p.addEventListener('mouseenter',function(){for(var i=0;i<im.length;i++)im[i].classList.toggle('on',i==p.dataset.i);pv.classList.add('on')});
+});
+document.getElementById('list').addEventListener('mouseleave',function(){pv.classList.remove('on')});
+addEventListener('mousemove',function(e){tx=e.clientX+Math.min(220,innerWidth*.12);ty=e.clientY});
+(function f(){x+=(tx-x)*.12;y+=(ty-y)*.12;pv.style.left=x+'px';pv.style.top=y+'px';requestAnimationFrame(f)})();
+</script>
+</body></html>

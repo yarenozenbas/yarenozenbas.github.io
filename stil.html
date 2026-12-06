@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stil denemesi</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#fbf9f6;font-family:ui-monospace,Menlo,monospace;color:#3b332d}#t{position:fixed;left:28px;top:24px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;pointer-events:none;line-height:1.7}</style></head><body>
+<div id="t"><b>stil denemesi</b><br>okuma köşesi · sürükleyerek döndür</div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.NoToneMapping;document.body.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0xffffff);
+const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.3;
+const asp=innerWidth/innerHeight,V=3.6;
+const cam=new THREE.OrthographicCamera(-V*asp,V*asp,V,-V,-50,100);cam.position.set(9,8.5,9);
+const ctl=new OrbitControls(cam,R.domElement);ctl.target.set(-.3,.7,0);ctl.enableDamping=true;ctl.enableZoom=true;ctl.minZoom=.7;ctl.maxZoom=2.5;ctl.maxPolarAngle=1.25;ctl.minPolarAngle=.6;
+S.add(new THREE.HemisphereLight(0xfff8f0,0xe9e0d6,.55));
+const sun=new THREE.DirectionalLight(0xfff0dd,1.5);sun.position.set(-6,10,5);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:1,far:30});sun.shadow.radius=6;sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;S.add(sun);
+const M=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:0});
+const put=(g,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=o.receiveShadow=true;S.add(o);return o};
+function rr(w,d,r){const s=new THREE.Shape();const x=-w/2,y=-d/2;r=Math.min(r,w/2,d/2);s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+d-r);s.quadraticCurveTo(x+w,y+d,x+w-r,y+d);s.lineTo(x+r,y+d);s.quadraticCurveTo(x,y+d,x,y+d-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
+function soft(w,h,d,r=.2,b=.08){const bv=Math.min(b,h/2-.001);const g=new THREE.ExtrudeGeometry(rr(w-2*bv,d-2*bv,r),{depth:h-2*bv,bevelEnabled:true,bevelSize:bv,bevelThickness:bv,bevelSegments:6,curveSegments:10});g.rotateX(-Math.PI/2);g.translate(0,bv,0);return g}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShadowMaterial({opacity:.16}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
+// rug
+put(soft(5.2,.04,3.6,.25,.015),M(0xe6dccd,1),0,0,0);
+put(soft(4.6,.02,3.0,.2,.01),M(0xd9c7ab,1),0,.04,0);
+// sofa (pink, modular)
+const pink=M(0xe7b3ad,.95);
+put(soft(2.9,.55,1.15,.35,.14),pink,-.2,0,-1.0);        // seat
+put(soft(2.9,.55,.4,.2,.12),pink,-.2,.5,-1.45);         // back
+put(soft(.45,.85,1.15,.25,.12),pink,-1.85,0,-1.0);      // arm
+put(soft(.45,.85,1.15,.25,.12),pink,1.45,0,-1.0);
+put(soft(1.2,.42,1.0,.3,.14),pink,1.9,0,.2);            // chaise
+// cushions
+put(soft(.7,.55,.22,.1,.09),M(0x4a5a8a),-1.2,.55,-.95,.25);
+put(soft(.6,.5,.2,.1,.09),M(0xe9a65c),.4,.55,-.95,-.2);
+// blanket
+put(soft(.9,.08,.7,.1,.03),M(0xaec37a),.9,.57,-.65,.3);
+// coffee table
+const wood=M(0xb98a5c,.7);
+put(soft(1.5,.12,.8,.4,.04),wood,-.3,.42,.5);
+[[-.8,.1],[.2,.1],[-.8,.9],[.2,.9]].forEach(([x,z])=>put(new THREE.CylinderGeometry(.05,.04,.4,12),wood,x+.0,.2,z-.0));
+put(soft(.45,.05,.32,.05,.02),M(0x6a2e35),-.6,.54,.5,.3);   // book
+put(soft(.4,.04,.3,.05,.02),M(0xe6c15a),-.1,.54,.55,-.3);
+put(new THREE.CylinderGeometry(.12,.1,.2,20),M(0xcfe1e6,.2),-.3,.64,.35);
+// side table + lamp
+put(new THREE.CylinderGeometry(.32,.32,.05,32),M(0x9ab0a0),2.55,.62,-1.1);
+put(new THREE.CylinderGeometry(.05,.05,.6,12),M(0x9ab0a0),2.55,.3,-1.1);
+put(new THREE.SphereGeometry(.17,24,16),new THREE.MeshStandardMaterial({color:0xfff2d8,emissive:0xffe0a0,emissiveIntensity:.5,roughness:.3}),2.55,.82,-1.1);
+// floor lamp
+put(new THREE.CylinderGeometry(.02,.02,2.3,8),M(0xd24a3d),-2.5,1.15,-1.9);
+put(new THREE.CylinderGeometry(.22,.02,.3,24,1,true),new THREE.MeshStandardMaterial({color:0xd24a3d,side:THREE.DoubleSide,roughness:.6}),-2.5,2.35,-1.9);
+put(new THREE.CylinderGeometry(.22,.24,.04,24),M(0xd24a3d),-2.5,.02,-1.9);
+// bookshelf (wood, colored books)
+const shelfX=-3.4,shelfZ=.2;
+put(soft(.5,2.0,2.2,.04,.02),M(0xcdb393,.8),shelfX,0,shelfZ);
+const bcol=[0xc9605a,0x3f6a8a,0xe5b84f,0x7a9a6a,0xefe6d8,0x8f5a8a,0xd98d5a];
+for(let s=0;s<4;s++){let z=shelfZ-.95;for(let i=0;i<9;i++){const w=.07+Math.random()*.08,h=.28+Math.random()*.2;const b=soft(.28,h,w,.02,.012);put(b,M(bcol[(Math.random()*bcol.length)|0]),shelfX+.12,.1+s*.48,z+w/2);z+=w+.03;if(z>shelfZ+.95)break}
+ if(s<3)put(soft(.5,.03,2.1,.01,.008),M(0xb89c78),shelfX,.52+s*.48,shelfZ)}
+// plant
+const pot=M(0xefe2cf);put(new THREE.CylinderGeometry(.28,.2,.4,24),pot,-3.0,.2,-1.9);
+const leaf=new THREE.SphereGeometry(.2,12,10);leaf.scale(.5,1.6,.18);
+for(let i=0;i<22;i++){const a=i*2.4,r=.1+Math.random()*.15;const l=put(leaf,M(0x6f9a5a,.7),-3.0+Math.cos(a)*r,.9+Math.random()*.35,-1.9+Math.sin(a)*r);l.rotation.set(Math.sin(a)*.5,a,Math.cos(a)*.5)}
+// slippers
+[[2.0,-.2,.4],[2.45,0,-.2]].forEach(([x,z,ry])=>put(soft(.22,.07,.55,.1,.03),M(0x8fa89a),x,.05,z+1.2,ry));
+// cable
+const cur=new THREE.CatmullRomCurve3([new THREE.Vector3(2.55,.05,-1.0),new THREE.Vector3(2.9,.03,-.2),new THREE.Vector3(2.4,.03,.6),new THREE.Vector3(3.2,.03,1.2)]);
+put(new THREE.TubeGeometry(cur,40,.015,6),M(0xf2efe9),0,.0,0);
+// box + toy giraffe-ish accent
+put(soft(.5,.5,.5,.08,.04),M(0xe97a8a),3.0,.05,1.8,.4);
+// post
+const C=new EffectComposer(R);C.addPass(new RenderPass(S,cam));
+const ao=new GTAOPass(S,cam,innerWidth,innerHeight);ao.output=GTAOPass.OUTPUT.Default;ao.updateGtaoMaterial({radius:.6,distanceExponent:1,thickness:1,scale:1.2,samples:12});C.addPass(ao);C.addPass(new OutputPass());
+addEventListener('resize',()=>{const a=innerWidth/innerHeight;cam.left=-V*a;cam.right=V*a;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);C.setSize(innerWidth,innerHeight)});
+R.setAnimationLoop(()=>{ctl.update();C.render()});
+</script></body></html>

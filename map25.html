@@ -1,0 +1,68 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yaren Özenbaş — Evren</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f4e8e3;font-family:ui-monospace,Menlo,monospace;color:#3a2a28}
+canvas{display:block}
+#hot{position:fixed;left:0;top:0;width:0;height:0;z-index:4;transition:opacity .3s}
+#hot i{pointer-events:none;position:absolute;left:-28px;top:-28px;width:56px;height:56px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #f2631f88;animation:p 2.4s ease-out infinite;opacity:0}
+#hot i:nth-child(2){animation-delay:1.2s}
+@keyframes p{0%{transform:scale(.35);opacity:.95}100%{transform:scale(1.5);opacity:0}}
+#hot b{pointer-events:none;position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:#f2631f;border:3px solid #fff;box-shadow:0 2px 10px #7a2e3566;transition:transform .25s}
+#hit{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;cursor:pointer;z-index:5}
+#hot:hover b{transform:scale(1.35)}
+#lab{position:absolute;left:0;top:-52px;transform:translateX(-50%);background:#fffdf9;border:1px solid #e3cfc7;border-radius:3px;padding:8px 14px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;box-shadow:0 6px 22px #b9855a33;opacity:0;transition:opacity .25s;pointer-events:none}
+#lab small{display:block;opacity:.6;letter-spacing:.06em;text-transform:none;margin-top:2px}
+#hot:hover #lab{opacity:1}
+#hud{position:fixed;left:20px;top:18px;padding:10px 14px;background:#fffaf6d9;border-radius:3px;pointer-events:none;z-index:6;font-size:11px;letter-spacing:.14em;text-transform:uppercase;line-height:1.7;transition:opacity .4s}
+#hud b{font-size:15px;letter-spacing:.2em;display:block}
+#tip{position:fixed;left:20px;bottom:18px;padding:7px 12px;background:#fffaf6d9;border-radius:3px;z-index:6;font-size:11px;letter-spacing:.12em;pointer-events:none;transition:opacity .4s}
+#fade{position:fixed;inset:0;background:#f4efe8;opacity:0;pointer-events:none;transition:opacity .7s;z-index:25}
+#fr{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;transition:opacity .9s;background:#fff;z-index:20}
+#fr.on{opacity:1;pointer-events:auto}
+#back{position:fixed;left:28px;bottom:24px;z-index:30;display:none;cursor:pointer;font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:#fffdf9cc;border:1px solid #cfc7bd;border-radius:3px;padding:8px 16px;color:inherit}
+</style></head><body>
+<div id="hot"><i></i><i></i><div id="hit"></div><b></b><div id="lab">Rare Works<small>mağaza · müze · okuma odası</small></div></div>
+<div id="hud"><b>Yaren Özenbaş</b>İstanbul · Beyazıt<br>iç mimarlık · seçilmiş işler</div>
+<div id="tip">sürükle: çevir · tekerlek: yakınlaş · turuncu noktaya tıkla</div>
+<div id="back">← harita</div><div id="fade"></div><iframe id="fr"></iframe>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const NX=256,NY=144,N0=380,F0=1300,HU=.517,HV=.372;
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);R.setClearColor(0xf4e8e3);document.body.prepend(R.domElement);
+const S=new THREE.Scene();
+// the camera the illustration was drawn from
+const c0=new THREE.PerspectiveCamera(32,16/9,N0,F0);c0.position.set(470,540,620);c0.lookAt(-20,0,-20);c0.updateMatrixWorld();c0.updateProjectionMatrix();
+const cam=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,10,4000);cam.position.copy(c0.position);cam.lookAt(-20,0,-20);
+const T=new THREE.Vector3(-20,0,-20);
+const [img,buf]=await Promise.all([new Promise(r=>new THREE.TextureLoader().load('harita.jpg',r)),fetch('depth.txt').then(r=>r.text()).then(s=>{const b=atob(s.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer})]);
+img.colorSpace=THREE.SRGBColorSpace;img.anisotropy=8;
+const d=new Uint16Array(buf),pos=[],uv=[],idx=[],P=[];
+const q=new THREE.Vector3();
+for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const u=i/NX,v=j/NY,z=d[j*(NX+1)+i]/65535;q.set(2*u-1,1-2*v,2*z-1).unproject(c0);P.push(q.x,q.y,q.z);pos.push(q.x,q.y,q.z);uv.push(u,1-v)}
+const dist=(a,b)=>Math.hypot(P[a*3]-P[b*3],P[a*3+1]-P[b*3+1],P[a*3+2]-P[b*3+2]);
+for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+1,c=a+NX+1,e=c+1;const m=Math.max(dist(a,b),dist(a,c),dist(b,e),dist(c,e),dist(a,e),dist(b,c));if(m>26)continue;idx.push(a,c,b,b,c,e)}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
+S.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:img,side:THREE.DoubleSide,toneMapped:false})));
+// hotspot 3D position
+const hi=Math.round(HU*NX),hj=Math.round(HV*NY);const H=new THREE.Vector3(P[(hj*(NX+1)+hi)*3],P[(hj*(NX+1)+hi)*3+1],P[(hj*(NX+1)+hi)*3+2]);
+const ctl=new OrbitControls(cam,R.domElement);ctl.target.copy(T);ctl.enableDamping=true;ctl.dampingFactor=.07;ctl.enablePan=false;
+const az0=Math.atan2(cam.position.x-T.x,cam.position.z-T.z),pol0=Math.acos((cam.position.y-T.y)/cam.position.distanceTo(T));
+ctl.minAzimuthAngle=az0-.4;ctl.maxAzimuthAngle=az0+.4;ctl.minPolarAngle=pol0-.22;ctl.maxPolarAngle=pol0+.14;
+const D0=cam.position.distanceTo(T);ctl.minDistance=D0*.5;ctl.maxDistance=D0*1.02;
+const hot=document.getElementById('hot'),fr=document.getElementById('fr'),fade=document.getElementById('fade'),back=document.getElementById('back'),tip=document.getElementById('tip'),hud=document.getElementById('hud');
+let busy=false;const v3=new THREE.Vector3();
+function place(){v3.copy(H).project(cam);hot.style.transform=`translate(${(v3.x+1)/2*innerWidth}px,${(1-v3.y)/2*innerHeight}px)`}
+addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
+R.setAnimationLoop(()=>{ctl.update();place();R.render(S,cam)});
+function enter(){if(busy)return;busy=true;ctl.enabled=false;hot.style.opacity=0;tip.style.opacity=0;hud.style.opacity=0;
+ const p0=cam.position.clone(),t0=ctl.target.clone(),dir=p0.clone().sub(H).normalize(),p1=H.clone().add(dir.multiplyScalar(60)).add(new THREE.Vector3(0,22,0)),t1=H.clone().add(new THREE.Vector3(0,8,0)),st=performance.now();
+ const step=n=>{const k=Math.min(1,(n-st)/1700),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;cam.position.lerpVectors(p0,p1,e);ctl.target.lerpVectors(t0,t1,e);cam.lookAt(ctl.target);if(k<1)requestAnimationFrame(step)};
+ ctl.minDistance=0;ctl.minAzimuthAngle=-Infinity;ctl.maxAzimuthAngle=Infinity;ctl.minPolarAngle=0;ctl.maxPolarAngle=Math.PI;
+ R.setAnimationLoop(()=>{place();R.render(S,cam)});requestAnimationFrame(step);
+ setTimeout(()=>{fade.style.opacity=1},1250);
+ setTimeout(()=>{fr.src='rare.html';fr.onload=()=>{fr.classList.add('on');back.style.display='block';setTimeout(()=>{fade.style.opacity=0},150)}},2000)}
+document.getElementById('hit').addEventListener('click',enter);
+back.onclick=()=>{fade.style.opacity=1;setTimeout(()=>location.reload(),750)};
+</script></body></html>

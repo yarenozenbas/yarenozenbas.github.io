@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shoreline — Yaren Özenbaş</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400&display=swap" rel="stylesheet">
+<style>:root{--ink:#1d1a19;--acc:#8f6a5a;--f:"Inter Tight","Helvetica Neue",Arial,sans-serif;--H:134}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#ece7dd;color:var(--ink);font-family:var(--f);font-weight:300;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+:root{--u:min(1vw,15.5px)}
+.top{position:fixed;z-index:30;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:16px 28px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;pointer-events:none}
+.top a,.top span{pointer-events:auto}
+.top a:hover{color:var(--acc)}
+.board{position:relative;width:calc(100*var(--u));margin:0 auto;height:calc(var(--H)*var(--u))}
+.it{margin:0;position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u));opacity:0;transform:translate(var(--mx,0),calc(var(--my,0px) + 26px));transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.7,.2,1),filter .5s}
+.it.in{opacity:1;transform:translate(var(--mx,0),var(--my,0px))}
+.it img{display:block;width:100%;height:auto}
+.it.ph{cursor:zoom-in}
+.it.ph img{transition:transform .6s cubic-bezier(.2,.7,.2,1),box-shadow .6s}
+.it.ph:hover img{transform:translateY(-4px);box-shadow:0 14px 34px rgba(30,20,20,.16)}
+.sec{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#4a4547;border-top:1px solid rgba(74,69,71,.25);padding-top:10px}.sec b{color:var(--acc);font-weight:400;margin-right:10px}
+.it.mul{mix-blend-mode:multiply}
+.cap{margin-top:8px;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#8a8486;line-height:1.5}
+.cap b{color:var(--acc);font-weight:400;margin-right:6px}
+.txt{font-size:12px;line-height:1.65;color:#4a4547}
+.txt h4{margin:0 0 6px;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);font-weight:400}
+.txt p{margin:0 0 14px}
+.q{font-size:13px;color:var(--acc);font-weight:300}
+.lb{position:fixed;inset:0;z-index:80;background:rgba(236,231,221,.97);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .4s;cursor:zoom-out}
+.lb.on{opacity:1;pointer-events:auto}
+.lb img{max-width:92vw;max-height:90vh;width:auto;height:auto;box-shadow:0 20px 70px rgba(30,20,20,.18)}
+@media(max-width:600px){
+  .board{width:auto;height:auto;padding:70px 16px 40px;display:grid;grid-template-columns:1fr 1fr;gap:22px 14px}
+  .it{position:static;width:auto;transform:none;opacity:1}
+  .it.full{grid-column:1/-1}
+  .it.hide-m{display:none}
+}
+
+
+.bld{cursor:default}
+.bld img{box-shadow:0 10px 30px rgba(60,40,30,.08)}
+.zone{position:absolute;left:0;right:0;display:flex;align-items:flex-end;padding:0 0 10px 12px;cursor:pointer;transition:background .4s,box-shadow .4s}
+.zone span{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:#fff;opacity:0;transition:opacity .4s;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.zr{top:0;height:57%}.zs{top:57%;bottom:0;height:auto;bottom:calc(0px)}
+.zone:hover{background:rgba(143,106,90,.14)}.zone:hover span{opacity:1}
+.bld .cap{position:absolute;left:0;top:100%}
+.board.f-res .g-store,.board.f-store .g-res{opacity:.16!important;filter:grayscale(1)}
+</style></head><body>
+<div class="top"><a href="home.html" data-back>← All projects</a><span>Shoreline</span></div><main class="board"><figure class="it mul " style="--x:5;--y:8;--w:19" data-d="0" data-nolb><img src="a/urbanomad.png" alt="shoreline"></figure><figure class="it mul " style="--x:5;--y:14;--w:13" data-d="0" data-nolb><img src="a/shore_logo.png" alt="Residential + commercial"></figure><figure class="it mul " style="--x:21.5;--y:14;--w:7" data-d="0" data-nolb><img src="a/bld_cadde.png" alt="Shoreline"></figure><figure class="it " style="--x:5;--y:25;--w:22" data-d="0" data-nolb><div class="txt"><p style="margin:0 0 18px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8a8486">Caddebostan · İstanbul<br>Residential + commercial · 2025</p><h4>Scenario</h4><p>A mixed-use building near the seaside: an outdoor store at street level and apartments of different sizes above it, for an active neighbourhood.</p><div class="q">What if a city block could breathe like the coast?</div></div></figure><figure class="it mul bld" style="--x:36;--y:7;--w:26" data-d="2" data-nolb><img src="a/sh_building.jpg" alt="Building"><div class="zone zr" data-g="res"><span>Residential</span></div><div class="zone zs" data-g="store"><span>Outdoor store</span></div><figcaption class="cap">Hover the building</figcaption></figure><figure class="it ph g-store" style="--x:5;--y:49.5;--w:30" data-d="4" ><img src="a/sh_store1.jpg" alt="<b>01</b>Outdoor store · Urbanomad · 150 m²"><figcaption class="cap"><b>01</b>Outdoor store · Urbanomad · 150 m²</figcaption></figure><figure class="it ph g-store" style="--x:38;--y:49.5;--w:22" data-d="6" ><img src="a/sh_store2.jpg" alt="<b>02</b>Experience space"><figcaption class="cap"><b>02</b>Experience space</figcaption></figure><figure class="it mul ph g-store" style="--x:63;--y:49.5;--w:17" data-d="3" ><img src="a/sh_monolit.jpg" alt="<b>03</b>Monolit"><figcaption class="cap"><b>03</b>Monolit</figcaption></figure><figure class="it mul ph g-store" style="--x:83;--y:49.5;--w:11" data-d="5" ><img src="a/sh_storeplan.jpg" alt="<b>04</b>Store plan"><figcaption class="cap"><b>04</b>Store plan</figcaption></figure><figure class="it ph g-res" style="--x:5;--y:83.5;--w:22" data-d="5" ><img src="a/sh_kitchen.jpg" alt="<b>05</b>Kitchen &amp; dining"><figcaption class="cap"><b>05</b>Kitchen &amp; dining</figcaption></figure><figure class="it ph g-res" style="--x:30;--y:83.5;--w:28" data-d="3" ><img src="a/sh_living.jpg" alt="<b>06</b>Living room"><figcaption class="cap"><b>06</b>Living room</figcaption></figure><figure class="it ph g-res" style="--x:61;--y:83.5;--w:18" data-d="6" ><img src="a/sh_desk.jpg" alt="<b>07</b>Livit unit"><figcaption class="cap"><b>07</b>Livit unit</figcaption></figure><figure class="it mul ph g-res" style="--x:82;--y:83.5;--w:13" data-d="4" ><img src="a/livit.png" alt="<b>08</b>Livit unit · bookshelf, desk and storage"><figcaption class="cap"><b>08</b>Livit unit · bookshelf, desk and storage</figcaption></figure><figure class="it mul ph g-res" style="--x:5;--y:111.5;--w:18" data-d="2" ><img src="a/sh_plan21.jpg" alt="<b>09</b>2+1 apartments · 85 m²"><figcaption class="cap"><b>09</b>2+1 apartments · 85 m²</figcaption></figure><figure class="it mul ph g-res" style="--x:30;--y:111.5;--w:30" data-d="3" ><img src="a/sh_plan31.jpg" alt="<b>10</b>3+1 · 160 m² / 1+1 · 55 m²"><figcaption class="cap"><b>10</b>3+1 · 160 m² / 1+1 · 55 m²</figcaption></figure><div class="sec it" style="--x:5;--y:46;--w:90" data-d="0"><b>01–04</b>Outdoor store · Urbanomad · 150 m²</div><div class="sec it" style="--x:5;--y:80;--w:90" data-d="0"><b>05–08</b>Residential · Livit</div><div class="sec it" style="--x:5;--y:108;--w:90" data-d="0"><b>09–10</b>Apartment plans</div></main><script>(function(){var b=document.querySelector('.board');[].forEach.call(document.querySelectorAll('.zone'),function(z){z.addEventListener('mouseenter',function(){b.classList.remove('f-res','f-store');b.classList.add('f-'+z.dataset.g)});z.addEventListener('mouseleave',function(){b.classList.remove('f-res','f-store')})})})();</script>
+<script>(function(){
+  var items=[].slice.call(document.querySelectorAll('.it'));
+  items.forEach(function(e,i){e.style.transitionDelay=(0.08*i+0.15)+'s'});
+  requestAnimationFrame(function(){setTimeout(function(){items.forEach(function(e){e.classList.add('in')})},60)});
+  // back to home (inside zoom overlay) or normal navigation
+  [].forEach.call(document.querySelectorAll('a[data-back]'),function(a){a.addEventListener('click',function(ev){if(window.parent!==window){ev.preventDefault();parent.postMessage({close:true},'*')}})});
+  // mouse drift
+  var tx=0,ty=0,cx=0,cy=0;
+  addEventListener('mousemove',function(e){tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5});
+  (function f(){cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;
+    items.forEach(function(e){var d=+e.dataset.d||0;if(d)e.style.setProperty('--mx',(cx*-d)+'px'),e.style.setProperty('--my',(cy*-d)+'px')});
+    requestAnimationFrame(f)})();
+  // lightbox at native size
+  var lb=document.createElement('div');lb.className='lb';lb.innerHTML='<img alt="">';document.body.appendChild(lb);
+  lb.addEventListener('click',function(){lb.classList.remove('on')});
+  addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on')});
+  items.forEach(function(e){var im=e.querySelector('img');if(!im||e.hasAttribute('data-nolb'))return;
+    e.addEventListener('click',function(){lb.firstChild.src=im.src;lb.classList.add('on')})});
+})();
+</script>
+</body></html>

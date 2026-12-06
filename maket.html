@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maket denemesi — Yaren Özenbaş</title>
+<style>
+  :root{--bg:#ebe5d9;--ink:#2b2522;--mute:#a59a93;--accent:#8a3b3b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden}
+  canvas{display:block;outline:none;cursor:grab}
+  canvas:active{cursor:grabbing}
+  .top{position:fixed;left:32px;top:26px;right:32px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+  .top h1{font-weight:400;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+  .top h1 small{display:block;text-transform:none;letter-spacing:.02em;color:var(--mute);margin-top:5px;font-size:12px}
+  nav{display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto}
+  nav button{font:inherit;font-size:12px;padding:8px 14px;border:1px solid #ddd3cb;border-radius:99px;background:transparent;color:var(--mute);cursor:pointer;transition:.25s}
+  nav button.on{border-color:var(--ink);color:var(--ink)}
+  .cap{position:fixed;left:32px;bottom:28px;max-width:420px;pointer-events:none}
+  .cap b{font-weight:400;font-size:24px;display:block}
+  .cap em{font-family:Georgia,serif;font-style:italic;color:var(--accent);font-size:15px;display:block;margin-top:6px}
+  .cap span{display:block;margin-top:10px;font-size:12px;color:var(--mute)}
+  .ctl{position:fixed;right:32px;bottom:28px;display:flex;gap:10px;align-items:center}
+  .ctl button{font:inherit;font-size:12px;padding:9px 16px;border:1px solid var(--ink);border-radius:99px;background:#fff;cursor:pointer}
+  .ctl .hint{font-size:11px;color:var(--mute)}
+  #load{position:fixed;inset:0;display:grid;place-items:center;font-size:11px;letter-spacing:.12em;color:var(--mute);pointer-events:none;transition:opacity .5s}
+  @media (max-width:640px){.top{flex-direction:column;gap:14px}.ctl .hint{display:none}.cap b{font-size:20px}}
+
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .33 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .mono{font-family:"SF Mono",Menlo,Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.02em;color:#3a4f8a}
+  .corner{position:fixed;pointer-events:none}
+  .tl{left:32px;top:26px}.tr{right:32px;top:26px;text-align:right}.bl{left:32px;bottom:30px}
+  .mid{position:fixed;left:32px;top:50%;transform:translateY(-50%);max-width:260px;pointer-events:none}
+  .mid b{font-weight:400;font-size:22px;display:block;line-height:1.15}
+  .mid em{font-family:Georgia,serif;font-style:italic;color:var(--accent);font-size:14px;display:block;margin-top:8px;line-height:1.35}
+  .mid span{display:block;margin-top:10px;font-size:11px;color:var(--mute)}
+  .bar{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);width:min(320px,60vw);cursor:pointer}
+  .bar .track{height:12px;border:1px solid #3a4f8a;position:relative}
+  .bar .fill{position:absolute;left:0;top:0;bottom:0;background:#3a4f8a;width:0}
+  .bar .lbl{display:flex;justify-content:space-between;margin-top:6px;font-size:9px;letter-spacing:.14em;color:#3a4f8a}
+  .pieces{position:fixed;left:50%;top:22px;transform:translateX(-50%);display:flex;gap:6px}
+  .pieces button{font:inherit;font-size:12px;padding:7px 13px;border:1px solid #cfc6b6;border-radius:99px;background:transparent;color:var(--mute);cursor:pointer}
+  .pieces button.on{border-color:var(--ink);color:var(--ink)}
+  .ctl{bottom:24px}
+  @media (max-width:700px){.mid{top:auto;bottom:110px;transform:none}.pieces{top:64px}.tr{top:26px}}
+  .lamp{width:38px;height:38px;padding:0!important;display:grid;place-items:center;border-radius:50%!important}
+  .lamp[aria-pressed=true]{background:#2b2522!important;color:#ffd79a;border-color:#2b2522!important}
+  body.night{--bg:#2a2622}
+  body.night .mid b,body.night .mid span{color:#e9e1d6}
+  body{transition:background .6s}
+  body.night .pieces button{color:#bfb3a6;border-color:#5a5047} body.night .pieces button.on{color:#fff;border-color:#e9e1d6}
+  body.night .mono{color:#a9bcf0} body.night .bar .track{border-color:#a9bcf0} body.night .bar .fill{background:#a9bcf0}
+  /* embed-mode: only the model, no interface */
+  body.embed::after{display:none!important} body.embed,html:has(body.embed){background:transparent!important}
+  body.embed .corner,body.embed nav,body.embed .mid,body.embed .bar,body.embed .ctl,body.embed #load{display:none!important}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+</head>
+<body>
+<script>if(location.search.includes('embed'))document.body.classList.add('embed')</script>
+
+<div class="corner tl mono" id="loc"></div>
+<div class="corner tr mono" id="area"></div>
+<div class="corner bl mono" id="year"></div>
+<nav class="pieces" id="nav"></nav>
+<div class="mid" id="cap"></div>
+<div class="bar" id="bar" title="Tıkla: o aşamaya git"><div class="track"><div class="fill" id="fill"></div></div><div class="lbl mono"><span>KABUK</span><span>ÜNİTELER</span><span>EŞYALAR</span></div></div>
+<div class="ctl"><span class="hint mono">sürükle: çevir · tekerlek: yakınlaş</span><button id="lamp" class="lamp" title="Işıkları aç / kapat" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/></svg></button><button id="replay">Yeniden kur</button></div>
+<div id="load">YÜKLENİYOR</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+const PIECES=[
+  {f:['/_blob/88855436902824f6cdd4d91b079311f6','/_blob/fb32daba9a9de214d2938227009915f8','/_blob/2662938ca6dfa6986dc76982d52c0750','/_blob/a889fd3057ec3f3946a63404594e1ee0'], t:'Okuma odası', p:'Rare Works — nadir eserler kütüphanesi ve müzesi', q:'What if a museum could stop time?', loc:'Beyazıt, İstanbul', area:'80 m²', year:'2026', az:0.785, night:{color:0xffe2c0, grid:0, amb:.22, power:{avize:24,sarkit:9,aplik:3.5}}, lights:[{k:'avize',x:-1.2,y:4.3,z:-3.1},{k:'avize',x:1.9,y:4.3,z:-1.45},{k:'avize',x:-1.3,y:4.3,z:0.45},{k:'avize',x:1.8,y:4.3,z:2.3},{k:'avize',x:-1.4,y:4.3,z:4.6},{k:'sarkit',x:1.36,y:2.0,z:-3.35},{k:'sarkit',x:2.56,y:2.0,z:-3.35},{k:'sarkit',x:1.36,y:2.0,z:0.19},{k:'sarkit',x:2.67,y:2.0,z:0.62},{k:'sarkit',x:1.36,y:2.0,z:3.86},{k:'sarkit',x:2.56,y:2.0,z:3.86},{k:'aplik',x:3.5,y:2.7,z:-4.92},{k:'aplik',x:3.5,y:2.7,z:-3.74},{k:'aplik',x:3.5,y:2.7,z:-2.37},{k:'aplik',x:3.5,y:2.7,z:-1.19},{k:'aplik',x:3.5,y:2.7,z:1.21},{k:'aplik',x:3.5,y:2.7,z:2.39},{k:'aplik',x:3.5,y:2.7,z:3.48},{k:'aplik',x:3.5,y:2.7,z:4.7},{k:'aplik',x:3.5,y:2.7,z:5.81}]},
+  {f:['/_blob/b3a811b83e3642665ccc00baf6a4925a','/_blob/d4f9d7fc79ed0e936bd6760e5079e087','/_blob/3f1fe2ec92e79d1ece48be0ebc11b012'], t:'Drawing Studio', p:'Fashionworks — Bulgur Palas · tasarım bölgesi', q:'What if a building could make a collection, floor by floor?', loc:'Bulgur Palas, İstanbul', area:'49.30 m²', year:'2025', az:2.356, night:{color:0xfff0dc, lamp:.6, grid:3, amb:.22}},
+  {f:['/_blob/96f239d3d45cf4f9cdc510541e46e207','/_blob/b801525cd2baaf5100708dd3ef5d49f7','/_blob/fcc092654231c195d9847ab63ef73bb1','/_blob/03c7dbbd1e76ded4313e1eb2638a1512'], t:'Pop-Up Store', p:'Fashionworks — Bulgur Palas · topluluk bölgesi', q:'Genç markalar, kemerlerin arasında.', loc:'Bulgur Palas, İstanbul', area:'24.30 m²', year:'2025', az:-2.356, night:{color:0xffeedd, lamp:.45, desk:.8, grid:2, gp:.45, amb:.2}},
+  {f:['/_blob/02436782d6d3b18fe0fbecee0f173990','/_blob/c8b62894e680df8ccc0281de62915a51','/_blob/52843f207bc12b5af9e9da5c2142a15d','/_blob/a2576f07ffc9ea6b17eba207226f5248'], t:'Birinci kat', p:'Rare Works — sergi kümeleri', q:'Three rooms, one collection.', loc:'Beyazıt, İstanbul', area:'80 m²', year:'2026', az:0.785, night:{color:0xffe2c0, lamp:.5, grid:3, gp:1.6, amb:.35}},
+];
+
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.NeutralToneMapping; renderer.toneMappingExposure=1.0;
+document.body.prepend(renderer.domElement);
+
+const EMB2=location.search.includes('embed'),NIGHTCOPY=location.search.includes('nc');let lastCam='';
+const scene=new THREE.Scene(); const BG_DAY=(location.search.includes('embed')?new THREE.Color(40,40,40):new THREE.Color('#f3eee5')), BG_NIGHT=new THREE.Color(location.search.includes('embed')?'#000000':'#2a2622'); scene.background=(location.search.includes('embed')&&!location.search.includes('nc'))?null:BG_DAY.clone(); if(!scene.background)renderer.setClearColor(0x000000,0);
+// render'a yakın ışık: yumuşak ortam aydınlatması (oda ortamı) + hafif sıcak yön ışığı, gölge yok
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture; scene.environmentIntensity=.55;
+const hemi=new THREE.HemisphereLight(0xffffff,0xd6cdc3,.45); scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff3e4,1.2); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-.0003; sun.shadow.normalBias=.02; sun.shadow.radius=4; scene.add(sun,sun.target);
+
+const camera=new THREE.PerspectiveCamera(22,innerWidth/innerHeight,.1,2000);
+// render görünümü: köşelerde ortam gölgesi (AO), lambalarda hafif parlama
+const composer=new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,camera));
+const gtao=new GTAOPass(scene,camera,innerWidth,innerHeight); gtao.blendIntensity=.85; composer.addPass(gtao);
+const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),location.search.includes('embed')?0:.12,.4,.92); composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true; controls.dampingFactor=.07; controls.enablePan=false;
+controls.minPolarAngle=Math.PI*.22; controls.maxPolarAngle=Math.PI*.4;   // alttan bakılmaz
+controls.autoRotateSpeed=.5;
+
+const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+let night=false; const LAMP_POWER=+(new URLSearchParams(location.search).get('lp')||1);
+const cache={}; let current=null, t0=0, building=false, fly=null, swayDir=1;
+const ease=x=>1-Math.pow(1-x,3);
+
+// Modelin açık tarafını bul: bbox'ın 4 kenarına yakın dikey yüzeylerin alanını say, en az duvar olan iki taraf "önden bakış"
+function openSide(root,box){
+  const A={px:0,nx:0,pz:0,nz:0}, m=Math.max(box.max.x-box.min.x,box.max.z-box.min.z)*.05;
+  const v=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()], e1=new THREE.Vector3(), e2=new THREE.Vector3(), n=new THREE.Vector3();
+  root.traverse(o=>{ if(!o.isMesh||o.isInstancedMesh) return;
+    const g=o.geometry, P=g.attributes.position, I=g.index, cnt=I?I.count:P.count, stride=Math.max(3,Math.floor(cnt/60000)*3);
+    for(let t=0;t+2<cnt;t+=stride){
+      for(let j=0;j<3;j++){const k=I?I.getX(t+j):t+j; v[j].fromBufferAttribute(P,k).applyMatrix4(o.matrixWorld)}
+      e1.subVectors(v[1],v[0]); e2.subVectors(v[2],v[0]); n.crossVectors(e1,e2); const ar=n.length()/2; if(!ar) continue; n.normalize();
+      if(Math.abs(n.y)>.3) continue;
+      const cx=(v[0].x+v[1].x+v[2].x)/3, cz=(v[0].z+v[1].z+v[2].z)/3;
+      if(cx>box.max.x-m)A.px+=ar; if(cx<box.min.x+m)A.nx+=ar; if(cz>box.max.z-m)A.pz+=ar; if(cz<box.min.z+m)A.nz+=ar;
+    }});
+  const x=A.px<A.nx?1:-1, z=A.pz<A.nz?1:-1;           // duvarı az olan x ve z tarafı
+  return Math.atan2(x,z);                              // kameranın bakacağı açı (azimut)
+}
+
+function prepare(root){
+  const box=new THREE.Box3().setFromObject(root), c=box.getCenter(new THREE.Vector3());
+  root.position.sub(new THREE.Vector3(c.x,box.min.y,c.z)); root.updateMatrixWorld(true);
+  const list=[];
+  root.traverse(o=>{ if(!o.isMesh) return;
+    if(!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+    const m=o.material=o.material.clone();
+    m.side=THREE.DoubleSide; o.castShadow=!m.transparent; o.receiveShadow=true;                                      // SketchUp yüzeyleri tek taraflı: delik görünmesin
+    m.userData.orig={transparent:m.transparent, opacity:m.opacity, depthWrite:m.depthWrite};
+    if(m.transparent||m.opacity<1){ m.depthWrite=false; m.userData.orig.depthWrite=false }   // perde, cam: arkası düzgün görünsün
+    o.renderOrder=m.userData.orig.transparent?2:0;
+    const b=new THREE.Box3().setFromObject(o), s=b.getSize(new THREE.Vector3());
+    list.push({o,b,s,home:o.position.clone(),minY:b.min.y,foot:s.x*s.z,vol:s.x*s.y*s.z});
+  });
+  const fb=new THREE.Box3().setFromObject(root), size=fb.getSize(new THREE.Vector3());
+  const big=size.x*size.z, mg=Math.max(size.x,size.z)*.03;
+  // Mimari kabuk sabit kalır: zemin/tavan (geniş taban) ya da dış sınıra dayanan ince elemanlar (duvar, pencere, kapı)
+  list.forEach(p=>{ const {b,s}=p, thin=Math.min(s.x,s.z)<.9, tall=s.y>Math.min(2.3,size.y*.45);
+    const edge=b.min.x<fb.min.x+mg||b.max.x>fb.max.x-mg||b.min.z<fb.min.z+mg||b.max.z>fb.max.z-mg;
+    p.fixed = p.foot>big*.25 || (edge&&(thin||tall)) || (tall&&Math.max(s.x,s.z)>1.0); });   // bölme duvarlar, gömme raflar, perdeler de sabit
+  const mov=list.filter(p=>!p.fixed);
+  mov.forEach(p=>p.rank=p.minY/size.y*100 - Math.log10(1+p.vol));
+  mov.sort((a,b)=>a.rank-b.rank);
+  // eşyalar 3 adımda: aşağıdan yukarı, büyükten küçüğe
+  const S=Math.min(mov.length,2);
+  mov.forEach((p,i)=>{ const step=Math.floor(i*S/Math.max(1,mov.length));
+    p.delay=.3+step*.55; p.drop=size.y*.6});
+  list.filter(p=>p.fixed).forEach(p=>{p.delay=0;p.drop=0});
+  // gerçek zemin seviyesi: en geniş tabanlı yatay parçanın üst yüzü (modelin altındaki başıboş parçalar yanıltmasın)
+  const floorPart=list.reduce((m,p)=>p.foot>m.foot&&p.s.y<.6?p:m,list[0]); const floorY=floorPart?floorPart.b.max.y:fb.min.y;
+  // lambalar, şekline göre: tavandan/duvardan sarkan top ve avizeler + masa üstündeki lambalar
+  const lamps=[], desks=[];
+  const M4=new THREE.Matrix4(), bb=new THREE.Box3(), sz=new THREE.Vector3(), ctr=new THREE.Vector3();
+  const test=(box,p)=>{ box.getSize(sz); box.getCenter(ctr);
+    const bottom=box.min.y-floorY, d=[sz.x,sz.y,sz.z].sort((a,b)=>a-b), roundish=d[0]>.06&&d[2]/d[0]<2.4;
+    if(bottom>1.6 && d[2]<1.4 && roundish){ lamps.push(new THREE.Vector3(ctr.x,box.min.y,ctr.z)); if(p) p.lamp=true; return true }
+    if(bottom>.6 && bottom<1.05 && sz.y>.2 && sz.y<.8 && Math.max(sz.x,sz.z)<.55){ desks.push(new THREE.Vector3(ctr.x,box.max.y-.1,ctr.z)); if(p) p.lamp=true; return true }
+    return false };
+  list.forEach(p=>{ const o=p.o;
+    if(o.isInstancedMesh){ if(!o.geometry.boundingBox) o.geometry.computeBoundingBox(); let any=false;
+      for(let k=0;k<o.count;k++){ o.getMatrixAt(k,M4); bb.copy(o.geometry.boundingBox).applyMatrix4(M4).applyMatrix4(o.matrixWorld); if(test(bb,null)) any=true }
+      if(any) p.lamp=true }
+    else test(p.b,p) });
+  if(new URLSearchParams(location.search).get('showlamps')) list.forEach(p=>{ if(p.lamp){ p.o.material=p.o.material.clone(); p.o.material.color&&p.o.material.color.set(0xff0000); if(p.o.material.map) p.o.material.map=null; p.o.material.userData.orig={transparent:false,opacity:1,depthWrite:true} } });
+  const merge=(arr,r)=>{const o=[];arr.forEach(v=>{ if(!o.some(q=>Math.hypot(q.x-v.x,q.z-v.z)<r)) o.push(v) });return o};
+  const lightGroup=new THREE.Group();
+  merge(lamps,.6).slice(0,20).forEach(v=>{ const L=new THREE.PointLight(0xffffff,0,0,2); L.userData.kind='lamp';
+    L.position.copy(root.worldToLocal(v.clone())).add(new THREE.Vector3(0,-.2,0)); lightGroup.add(L) });
+  merge(desks,.4).slice(0,12).forEach(v=>{ const L=new THREE.PointLight(0xffffff,0,3,2); L.userData.kind='desk';
+    L.position.copy(root.worldToLocal(v.clone())); lightGroup.add(L) });
+  // tavan ızgarası: tavandan yayılan aydınlatma (Drawing Studio, Pop-Up gibi mekânlar için)
+  lightGroup.userData.makeGrid=n=>{ lightGroup.children.filter(L=>L.userData.kind==='grid').forEach(L=>lightGroup.remove(L));
+    for(let ix=0;ix<n;ix++) for(let iz=0;iz<n;iz++){ const L=new THREE.PointLight(0xffffff,0,0,2); L.userData.kind='grid';
+      const w=new THREE.Vector3(fb.min.x+size.x*(ix+.5)/n, fb.min.y+size.y*.85, fb.min.z+size.z*(iz+.5)/n);
+      L.position.copy(root.worldToLocal(w)); lightGroup.add(L) } };
+  root.add(lightGroup);
+  return {root,parts:list,size,az:openSide(root,fb),lightGroup};
+}
+
+function setFade(p,k){ p.o.visible=k>0; }   // saydamlık geçişi yok: takılmasın
+
+async function show(i){
+  document.querySelectorAll('.pieces button').forEach((b,k)=>b.classList.toggle('on',k===i));
+  const P=PIECES[i];
+  document.getElementById('cap').innerHTML=`<b>${P.t}</b><em>${P.q}</em><span>${P.p}</span>`;
+  document.getElementById('loc').textContent='Konum: '+P.loc; document.getElementById('area').textContent='Alan: ['+P.area+']'; document.getElementById('year').textContent='Yıl: '+P.year;
+  document.getElementById('load').style.opacity=1;
+  if(!cache[i]){ const g=new THREE.Group(); let n=0; const L=document.getElementById('load');
+    const parts=await Promise.all(P.f.map(u=>loader.loadAsync(u).then(r=>{L.textContent='YÜKLENİYOR '+(++n)+' / '+P.f.length;return r.scene})));
+    parts.forEach(s=>g.add(s)); cache[i]=prepare(g); L.textContent='YÜKLENİYOR'; }
+  document.getElementById('load').style.opacity=0;
+  if(current) scene.remove(current.root);
+  current=cache[i]; current.P=P; window.DBG=current; scene.add(current.root); applyNight();
+  const R=current.size.length(), az=(P.az!==undefined?P.az:current.az);
+  sun.position.set(Math.sin(az+.5)*R, R*1.6, Math.cos(az+.5)*R);
+  const sc=sun.shadow.camera; sc.left=sc.bottom=-R*.7; sc.right=sc.top=R*.7; sc.near=.1; sc.far=R*4; sc.updateProjectionMatrix();
+  gtao.updateGtaoMaterial({radius:Math.max(.25,R*.025),distanceExponent:1.4,thickness:1,scale:1.1,samples:16});
+  controls.target.set(0,current.size.y*.3,0);
+  controls.minDistance=R*1.3; controls.maxDistance=R*4;
+  controls.minAzimuthAngle=az-.55; controls.maxAzimuthAngle=az+.55;     // sadece tasarlanan, açık taraftan bakılır
+  const dir=new THREE.Vector3(Math.sin(az)*.78,.62,Math.cos(az)*.78).normalize();
+  fly={from:dir.clone().multiplyScalar(R*5.5).add(controls.target),to:dir.clone().multiplyScalar(R*3.3).add(controls.target)};
+  build();
+}
+function build(){
+  current.parts.forEach(p=>{p.o.position.copy(p.home); if(p.fixed){setFade(p,1);return} p.o.position.y+=p.drop;setFade(p,0)});
+  t0=performance.now()/1000; building=true; controls.autoRotate=false;
+  if(fly) camera.position.copy(fly.from);
+}
+document.getElementById('bar').onclick=e=>{ if(!current) return;
+  const r=e.currentTarget.getBoundingClientRect(), f=(e.clientX-r.left)/r.width, total=Math.max(...current.parts.map(p=>p.delay))+.7;
+  fly=null; building=true; controls.autoRotate=false; t0=performance.now()/1000 - f*total; };
+function applyNight(){ if(!current) return;
+  const N=current.P.night||{color:0xffc27e,lamp:1,grid:2,amb:.15};
+  document.body.classList.toggle('night',night); document.getElementById('lamp').setAttribute('aria-pressed',night);
+  scene.environmentIntensity=night?N.amb*.6:.55; hemi.intensity=night?N.amb:.45; hemi.color.set(night?N.color:0xffffff); sun.intensity=night?0:1.2;
+  if(scene.background)scene.background.copy(night?BG_NIGHT:BG_DAY); bloom.strength=night?.18:.1; bloom.threshold=night?.92:.95;
+  const G=current.lightGroup;
+  if(current.P.lights && !G.userData.manual){ G.userData.manual=true; G.clear();
+    const bulbGeo=new THREE.SphereGeometry(1,16,12);
+    current.P.lights.forEach(l=>{ const L=new THREE.PointLight(0xffffff,0,0,2); L.userData.kind=l.k; L.position.copy(current.root.worldToLocal(new THREE.Vector3(l.x,l.y,l.z))); G.add(L);
+      const glow=new THREE.Mesh(bulbGeo,new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:0})); glow.scale.setScalar(l.k==='avize'?.14:.06); glow.position.copy(L.position); glow.userData.glow=true; G.add(glow) }) }
+  if(!current.P.lights && G.children.filter(L=>L.userData.kind==='grid').length!==N.grid*N.grid) G.userData.makeGrid(N.grid);
+  const h=current.size.y, nLamp=Math.max(1,G.children.filter(L=>L.userData.kind==='lamp').length);
+  G.children.filter(o=>o.userData.glow).forEach(o=>o.material.opacity=night?.9:0);
+  G.children.filter(o=>!o.userData.glow).forEach(L=>{ L.color.set(N.color);
+    if(N.power&&N.power[L.userData.kind]!==undefined){ L.intensity=night?LAMP_POWER*N.power[L.userData.kind]:0; return }
+    L.intensity=!night?0:(L.userData.kind==='lamp'? LAMP_POWER*N.lamp*h*h*.9*Math.min(1,3/nLamp) : L.userData.kind==='desk'? LAMP_POWER*(N.desk||0)*6 : LAMP_POWER*(N.gp||1)*h*h*1.1/(N.grid||1)) });
+  current.parts.forEach(p=>{ if(!p.lamp) return; const m=p.o.material; if(!m.emissive) return; m.emissive.set(night?N.color:0x000000); m.emissiveIntensity=night?1.2:0 });
+}
+document.getElementById('lamp').onclick=()=>{night=!night;applyNight()};
+addEventListener('message',e=>{const d=e.data;if(!d)return;if(typeof d.night==='boolean'){night=d.night;applyNight()}
+  if(d.cam){controls.autoRotate=false;fly=null;camera.position.set(d.cam[0],d.cam[1],d.cam[2]);controls.target.set(d.cam[3],d.cam[4],d.cam[5]);lastCam=d.cam.map(v=>+v.toFixed(4)).join()}});
+if(EMB2&&!NIGHTCOPY){const el=renderer.domElement;el.addEventListener('pointermove',e=>parent.postMessage({pm:[e.clientX,e.clientY]},'*'));el.addEventListener('pointerleave',()=>parent.postMessage({pl:1},'*'))}
+document.getElementById('replay').onclick=()=>{const d=camera.position.clone().sub(controls.target);fly={from:d.clone().multiplyScalar(1.7).add(controls.target),to:camera.position.clone()};build()};
+
+const nav=document.getElementById('nav');
+if(location.search.includes('solo'))nav.style.display='none';PIECES.forEach((P,i)=>{const b=document.createElement('button');b.textContent=P.t;b.onclick=()=>show(i);nav.appendChild(b)});
+
+renderer.domElement.addEventListener('pointerdown',()=>{controls.autoRotate=false;fly=null});
+renderer.setAnimationLoop(()=>{
+  const t=performance.now()/1000-t0;
+  if(current&&building){
+    let done=true;
+    for(const p of current.parts){ if(p.fixed) continue;
+      const k=Math.min(1,Math.max(0,(t-p.delay)/.5)); if(k<1) done=false;
+      p.o.position.y=p.home.y+p.drop*(1-ease(k)); setFade(p,k);
+    }
+    const total=Math.max(...current.parts.map(p=>p.delay))+.7;
+    if(fly){const k=ease(Math.min(1,t/total)); camera.position.lerpVectors(fly.from,fly.to,k); if(k>=1) fly=null}
+    document.getElementById('fill').style.width=Math.min(100,t/total*100)+'%';
+    if(done){building=false; controls.autoRotate=true}
+  }
+  // otomatik dönüş açık taraf içinde ileri-geri salınsın, arkaya geçmesin
+  if(controls.autoRotate){ const a=controls.getAzimuthalAngle();
+    if(a>controls.maxAzimuthAngle-.05) swayDir=-1; if(a<controls.minAzimuthAngle+.05) swayDir=1;
+    controls.autoRotateSpeed=.5*(swayDir>0?-1:1); }
+  controls.update(); composer.render();
+  if(EMB2){const c=camera.position,k=controls.target,s=[c.x,c.y,c.z,k.x,k.y,k.z].map(v=>+v.toFixed(4)).join();if(s!==lastCam){lastCam=s;if(!NIGHTCOPY)parent.postMessage({cam:[c.x,c.y,c.z,k.x,k.y,k.z]},'*')}}
+});
+function frame(){camera.aspect=innerWidth/innerHeight;
+  if(innerWidth>900) camera.setViewOffset(innerWidth,innerHeight,-innerWidth*.08,0,innerWidth,innerHeight); else camera.clearViewOffset();
+  camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight)}
+addEventListener('resize',frame); frame();
+show(+((location.hash||"").slice(1)||new URLSearchParams(location.search).get("p")||0));
+</script>
+</body>
+</html>

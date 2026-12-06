@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yaren Özenbaş — Interior Architect</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400&family=Mrs+Saint+Delafield&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#171313;--rose:#b16e77;--sans:"Inter Tight","Helvetica Neue",Arial,sans-serif;--sign:"Mrs Saint Delafield","Snell Roundhand",cursive;--serif:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:#ece7de;color:var(--ink);font-family:var(--sans);font-weight:300;-webkit-font-smoothing:antialiased;overflow:hidden;display:flex;align-items:center;justify-content:center}
+a{color:inherit;text-decoration:none}
+.frame{position:relative;width:min(94vw,1500px);height:min(88vh,860px);background:#faf7f3;border-radius:4px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(60,40,30,.16)}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:clamp(14px,2vh,24px) clamp(18px,2.4vw,36px);font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.logo{font-family:var(--sign);font-size:clamp(40px,3.8vw,58px);line-height:.8;transform:rotate(-4deg);letter-spacing:0;text-transform:none}
+.nav{display:flex;gap:clamp(16px,2vw,32px)}.nav a:hover{color:var(--rose)}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;padding:0 clamp(18px,2.4vw,36px) clamp(14px,2.4vh,26px)}
+.hero h1{margin:0;font-family:var(--serif);font-weight:300;font-size:clamp(24px,2.6vw,40px);line-height:1.12;max-width:20ch}
+.hero p{margin:0;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#8a8486;text-align:right;line-height:1.8}
+.cols{flex:1;min-height:0;display:flex;gap:0;border-top:1px solid rgba(23,19,19,.12)}
+.col{position:relative;flex:1;min-width:0;overflow:hidden;border-right:1px solid rgba(23,19,19,.12);transition:flex 1s cubic-bezier(.7,0,.2,1);cursor:pointer;background:#faf7f3}
+.col:last-child{border-right:0}
+.col.on{flex:4.2}
+.col .im{position:absolute;inset:0;opacity:.3;filter:grayscale(.7);transition:opacity .7s ease .15s,filter .7s}
+.col .im img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
+.col.on .im{opacity:1;filter:none}.col.on .im img{transform:scale(1)}
+.col::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(30,18,14,.5));opacity:0;transition:opacity .6s;pointer-events:none}
+.col.on::after{opacity:1}
+.lb{position:absolute;left:clamp(14px,1.6vw,24px);bottom:clamp(14px,2vh,24px);right:12px;z-index:2;transition:color .5s}
+.lb i{display:block;font-style:normal;font-size:10px;letter-spacing:.2em;color:var(--rose);margin-bottom:6px;transition:color .5s}
+.lb b{display:block;font-weight:400;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;line-height:1.5}
+.lb span{display:block;margin-top:5px;font-size:10px;letter-spacing:.1em;color:#8a8486;opacity:0;max-height:0;transition:opacity .5s .3s}
+.col.on .lb{color:#fff}.col.on .lb i{color:#fff;opacity:.85}.col.on .lb span{opacity:.9;color:#fff;max-height:30px}
+.go{position:absolute;right:clamp(14px,1.6vw,24px);bottom:clamp(14px,2vh,24px);z-index:2;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:20px;padding:7px 16px;opacity:0;transition:opacity .5s .35s,background .3s,color .3s}
+.col.on .go{opacity:1}.go:hover{background:#fff;color:var(--ink)}
+.ab{position:absolute;inset:0;padding:clamp(16px,2vh,26px) clamp(14px,1.6vw,24px);font-size:11px;line-height:1.75;letter-spacing:.04em;color:#6c6466;opacity:0;transition:opacity .6s .2s}
+.col.on .ab{opacity:1}.ab em{font-style:normal;font-family:var(--serif);font-size:clamp(20px,1.9vw,28px);color:var(--ink);display:block;margin-bottom:12px;line-height:1.2}
+.col .lb{color:var(--ink)}
+@media(max-width:700px){body{overflow:auto;display:block}.frame{width:100%;height:auto;border-radius:0}.cols{flex-direction:column}.col,.col.on{flex:none;height:220px}.col.on{height:380px}}
+</style></head><body>
+<div class="frame">
+ <div class="hd"><a class="logo" href="home4.html">Yaren</a><div class="nav"><a href="#">Work</a><a href="#">About</a><a href="#">Resume</a><a href="#">Contact</a></div></div>
+ <div class="hero"><h1>Interiors shaped by colour, texture and material</h1><p>Interior architect<br>İstanbul · 2025 — 2026</p></div>
+ <div class="cols" id="cols">
+  <div class="col on" data-h="rare33.html"><div class="im"><img src="a/hm_rare.jpg" alt="Rare Works"></div><div class="lb"><i>01</i><b>Rare Works</b><span>Library &amp; Museum · 2026</span></div><a class="go" href="rare33.html">View project</a></div>
+  <div class="col" data-h="fashion15.html"><div class="im"><img src="a/hm_fw.jpg" alt="Fashionworks"></div><div class="lb"><i>02</i><b>Fashionworks</b><span>Co-working · 2025</span></div><a class="go" href="fashion15.html">View project</a></div>
+  <div class="col" data-h="shoreline10.html"><div class="im"><img src="a/hm_shore.jpg" alt="Shoreline"></div><div class="lb"><i>03</i><b>Shoreline</b><span>Residential + commercial · 2025</span></div><a class="go" href="shoreline10.html">View project</a></div>
+  <div class="col t"><div class="ab"><em>About</em>New graduate interior architect based in İstanbul. Three projects: a library and museum, a fashion co-working hub and a residential building.</div><div class="lb"><i>04</i><b>About</b></div></div>
+ </div>
+</div>
+<script>
+var cols=[].slice.call(document.querySelectorAll('.col'));
+function on(c){cols.forEach(function(x){x.classList.toggle('on',x===c)})}
+cols.forEach(function(c){c.addEventListener('mouseenter',function(){on(c)});c.addEventListener('click',function(e){if(!c.classList.contains('on')){on(c);e.preventDefault()}else if(c.dataset.h&&!e.target.closest('.go')){location.href=c.dataset.h}})});
+</script>
+</body></html>

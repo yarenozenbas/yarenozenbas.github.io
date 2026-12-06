@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><body style="margin:0;background:#fff">
+<canvas id="c" width="900" height="700"></canvas>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const f=new URLSearchParams(location.search).get('f');
+const r=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true});r.setClearColor(0xffffff);
+const s=new THREE.Scene();s.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
+s.add(new THREE.DirectionalLight(0xffffff,2).translateX(5).translateY(10).translateZ(7));
+new GLTFLoader().load('m/'+f,g=>{const o=g.scene;s.add(o);const b=new THREE.Box3().setFromObject(o),z=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
+const cam=new THREE.PerspectiveCamera(30,900/700,.1,500);const d=Math.max(z.x,z.y,z.z)*2.2;cam.position.set(c.x+d*.7,c.y+d*.6,c.z+d*.7);cam.lookAt(c);r.render(s,cam);document.title='ok '+z.toArray().map(v=>v.toFixed(1))},undefined,e=>document.title='err '+e);
+</script></body></html>

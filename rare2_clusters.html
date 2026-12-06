@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rare Works — Yaren Özenbaş</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b1b1c;--wine:#7b3a40;--rose:#b16e77;--f:"Poppins","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#fff;color:var(--ink);font-family:var(--f);font-weight:300;overflow:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.top{position:fixed;z-index:30;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:16px 28px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--wine)}
+.top a:hover{color:var(--rose)}
+.stage{position:fixed;inset:0;perspective:1500px;overflow:hidden}
+.rig{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.world{position:absolute;left:0;top:0;width:2700px;height:2120px;transform-style:preserve-3d;transform-origin:0 0;transition:transform 1.5s cubic-bezier(.65,0,.2,1);will-change:transform}
+.n{position:absolute;transform-style:preserve-3d;opacity:0;transition:opacity 1.2s ease,filter .8s;cursor:pointer}
+.n.in{opacity:1}
+.n img{display:block;width:100%;height:auto;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.n.r img{box-shadow:0 30px 60px rgba(40,20,20,.22),0 6px 14px rgba(40,20,20,.12)}
+.n.d img{box-shadow:none}
+.n:hover img{transform:translateZ(30px) scale(1.02)}
+.n .c{position:absolute;left:0;top:calc(100% + 10px);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a8486;white-space:nowrap}
+.n .c b{color:var(--wine);font-weight:400;margin-right:6px}
+.txt{font-size:14px;line-height:1.7;color:#4a4547;cursor:default}
+.txt h4{margin:0 0 6px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--wine);font-weight:400}
+.txt p{margin:0 0 16px}
+.txt .m{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#8a8486;margin-bottom:22px}
+.txt .q{color:var(--wine);font-size:16px}
+.lbl{position:absolute;font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--rose);cursor:pointer;white-space:nowrap;transform-style:preserve-3d}
+.lbl i{display:block;font-style:normal;width:60px;height:1px;background:var(--rose);margin-top:10px;opacity:.6}
+.dim .n,.dim .lbl{filter:blur(1.5px);opacity:.35}
+.cluster-on{filter:none!important;opacity:1!important}
+.nav{position:fixed;z-index:30;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:30px;background:rgba(255,255,255,.88);box-shadow:0 8px 30px rgba(123,58,64,.12);backdrop-filter:blur(8px)}
+.nav button{font:inherit;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--wine);background:none;border:0;padding:9px 16px;border-radius:24px;cursor:pointer;transition:.3s}
+.nav button:hover{background:#f6ecee}
+.nav button.on{background:var(--wine);color:#fff}
+.hint{position:fixed;z-index:30;right:28px;bottom:34px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#a09a9c}
+.lb{position:fixed;inset:0;z-index:80;background:rgba(255,255,255,.96);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .4s;cursor:zoom-out}
+.lb.on{opacity:1;pointer-events:auto}
+.lb img{max-width:92vw;max-height:88vh;box-shadow:0 20px 70px rgba(30,20,20,.2)}
+
+.editbtn{position:fixed;z-index:31;top:11px;right:28px;font:inherit;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--wine);background:#fff;border:1px solid rgba(123,58,64,.3);border-radius:20px;padding:7px 16px;cursor:pointer}
+.editbtn:hover{background:#f6ecee}
+.top span{margin-right:96px}
+.editing .rig{transform:none!important}
+.editing .n,.editing .lbl{transform:none!important;cursor:move;touch-action:none}
+.editing .n:hover img{transform:none}
+.editing .n.sel,.editing .lbl.sel{outline:1.5px dashed var(--wine);outline-offset:6px}
+.rh{display:none;position:absolute;right:-14px;bottom:-14px;width:16px;height:16px;border-radius:50%;background:var(--wine);border:2px solid #fff;cursor:nwse-resize;z-index:5}
+.editing .sel .rh{display:block}
+.panel{position:fixed;z-index:40;left:28px;bottom:26px;width:270px;padding:16px;border-radius:14px;background:rgba(255,255,255,.95);box-shadow:0 10px 40px rgba(123,58,64,.18);display:none;font-size:11px;line-height:1.6;color:#4a4547}
+.editing .panel{display:block}
+.panel b{display:block;font-weight:400;letter-spacing:.2em;text-transform:uppercase;font-size:10px;color:var(--wine);margin-bottom:6px}
+.panel .row{display:flex;gap:8px;margin-top:10px;align-items:center}
+.panel input[type=range]{flex:1;accent-color:#7b3a40}
+.panel button{font:inherit;font-size:10px;letter-spacing:.14em;text-transform:uppercase;border:0;border-radius:16px;padding:8px 12px;cursor:pointer;background:#f3e9ea;color:var(--wine)}
+.panel button.p{background:var(--wine);color:#fff}
+.editing .nav,.editing .hint{display:none}
+.exp{position:fixed;inset:0;z-index:90;background:rgba(255,255,255,.97);display:none;place-items:center}
+.exp.on{display:grid}
+.exp div{width:min(640px,90vw)}
+.exp textarea{width:100%;height:46vh;font:12px/1.5 ui-monospace,Menlo,monospace;border:1px solid #e6d9db;border-radius:10px;padding:12px;color:#333}
+.exp p{font-size:12px;color:#4a4547;margin:0 0 10px}
+@media(max-width:600px){
+  body{overflow:auto}.stage{position:static;perspective:none}.rig{position:static}
+  .world{position:static;width:auto;height:auto;transform:none!important;padding:70px 16px 90px;display:grid;grid-template-columns:1fr 1fr;gap:26px 14px}
+  .n,.lbl{position:static!important;width:auto!important;transform:none!important;opacity:1}
+  .lbl{grid-column:1/-1;margin-top:18px}.txt{grid-column:1/-1}.nav,.hint{display:none}
+  .n .c{position:static;margin-top:6px;white-space:normal}
+}
+</style></head><body>
+<div class="top"><a href="home.html" data-back>← All projects</a><span>Rare Works</span></div>
+<div class="stage" id="stage"><div class="rig" id="rig"><div class="world" id="world">
+
+  <!-- CONTEXT -->
+  <div class="lbl" data-k="context" style="left:140px;top:70px;transform:translateZ(10px)">The building<i></i></div>
+  <div class="n" data-nolb style="left:140px;top:150px;width:470px;--z:10"><img src="a/rare_logo.png" alt="Rare Works Library &amp; Museum"></div>
+  <div class="n" data-nolb style="left:140px;top:300px;width:400px;--z:10"><div class="txt"><div class="m">Beyazıt · İstanbul<br>Graduation project · 2026</div><h4>Scenario</h4><p>A rare books library and museum in a historic building in Beyazıt, open to researchers, students and visitors of the old city.</p><h4>Concept</h4><p>The building and its collections hold the past, while modular displays, digital content and reversible interventions bring it into today.</p><div class="q">What if a museum could stop time?</div></div></div>
+  <div class="n d" style="left:660px;top:190px;width:620px;--z:30"><img src="a/rare_facade.png" alt="Beyazıt"><div class="c"><b>01</b>The building · Beyazıt</div></div>
+
+  <!-- RENDERS -->
+  <div class="lbl" data-k="renders" style="left:1500px;top:70px;transform:translateZ(10px)">Renders<i></i></div>
+  <div class="n r" style="left:1500px;top:170px;width:520px;--z:20"><img src="a/rare_reading.jpg" alt="Reading room"><div class="c"><b>02</b>Reading room</div></div>
+  <div class="n r" style="left:2090px;top:120px;width:500px;--z:70"><img src="a/rare_study.jpg" alt="Study"><div class="c"><b>03</b>Permanent exhibition · Study</div></div>
+  <div class="n r" style="left:1770px;top:630px;width:470px;--z:110"><img src="a/rare_salon.jpg" alt="Salon"><div class="c"><b>04</b>Permanent exhibition · Salon</div></div>
+  <div class="n r" style="left:2270px;top:560px;width:400px;--z:40"><img src="a/rare_shop.jpg" alt="Museum shop"><div class="c"><b>05</b>Museum shop</div></div>
+  <div class="n r" style="left:1380px;top:830px;width:400px;--z:150"><img src="a/rare_cafe.jpg" alt="Café"><div class="c"><b>06</b>Café</div></div>
+
+  <!-- DRAWINGS -->
+  <div class="lbl" data-k="drawings" style="left:160px;top:1040px;transform:translateZ(10px)">Drawings<i></i></div>
+  <div class="n d" style="left:140px;top:1130px;width:640px;--z:10"><img src="a/rare_plan_f.png" alt="Plan 1/20"><div class="c"><b>07</b>Plan 1/20 · Permanent exhibition</div></div>
+  <div class="n" style="left:880px;top:1050px;width:520px;--z:90"><img src="a/rare_axon.png" alt="Axonometric"><div class="c"><b>08</b>Living Time · scenes staged within glass capsules</div></div>
+  <div class="n d" style="left:830px;top:1480px;width:780px;--z:40"><img src="a/rare_sections_f.png" alt="Sections"><div class="c"><b>09</b>Sections A–A · B–B</div></div>
+
+</div></div></div>
+
+<button class="editbtn" id="editbtn">Edit</button>
+<div class="panel" id="panel"><b>Edit mode</b>Drag an item to move it · drag the dot to resize<div id="sel" style="margin-top:8px;color:#8a8486">Nothing selected</div>
+<div class="row"><span>Depth</span><input type="range" id="z" min="-200" max="260" value="0"></div>
+<div class="row"><button id="copy" class="p">Copy layout</button><button id="reset">Reset</button><button id="done">Done</button></div></div>
+<div class="exp" id="exp"><div><p id="expmsg">Layout — copy this text and send it to Claude.</p><textarea id="expta" readonly></textarea><div style="margin-top:12px"><button class="editbtn" style="position:static" id="expclose">Close</button></div></div></div>
+<div class="nav" id="nav"><button data-k="all" class="on">Overview</button><button data-k="context">Building</button><button data-k="renders">Renders</button><button data-k="drawings">Drawings</button></div>
+<div class="hint">Scroll · click · drag</div>
+
+<script>
+(function(){
+  var world=document.getElementById('world'),rig=document.getElementById('rig'),nav=document.getElementById('nav');
+  var W=2700,H=2120;
+  var B={all:[0,0,W,H],context:[100,40,1230,620],renders:[1380,40,1300,1000],drawings:[100,1000,1560,1080]};
+  var curS=1,order=['all','context','renders','drawings'],cur='all',moving=false;
+  var nodes=[].slice.call(document.querySelectorAll('.n')),lbls=[].slice.call(document.querySelectorAll('.lbl'));
+  var all=[].slice.call(document.querySelectorAll('.n,.lbl'));all.forEach(function(n,i){n.dataset.id='i'+i});
+  var KEY='rare_layout_v1',saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  all.forEach(function(n){var d=saved[n.dataset.id];if(d){n.style.left=d.l+'px';n.style.top=d.t+'px';if(d.w)n.style.width=d.w+'px';n.dataset.z=d.z}});
+  nodes.forEach(function(n,i){var z=+(n.dataset.z||n.style.getPropertyValue('--z')||0);n.style.transform='translateZ('+z+'px) rotateY('+(((i*37)%7)-3)*.7+'deg)';n.style.transitionDelay=(i*.07)+'s'});
+  setTimeout(function(){nodes.forEach(function(n){n.classList.add('in')})},120);
+  function cam(k){
+    var b=B[k],vw=innerWidth,vh=innerHeight,w=b[2],h=b[3];
+    var s=Math.min(vw*(k==='all'?.96:.9)/w,(vh-110)*(k==='all'?.96:.9)/h);
+    var cx=b[0]+w/2,cy=b[1]+h/2;
+    curS=s;world.style.transform='translate3d('+(vw/2-cx*s)+'px,'+((vh-70)/2-cy*s+20)+'px,0) scale('+s+')';
+  }
+  function go(k){
+    cur=k;cam(k);
+    [].forEach.call(nav.children,function(b){b.classList.toggle('on',b.dataset.k===k)});
+  }
+  [].forEach.call(nav.children,function(b){b.addEventListener('click',function(){go(b.dataset.k)})});
+  lbls.forEach(function(l){l.addEventListener('click',function(){if(document.body.classList.contains('editing'))return;go(l.dataset.k)})});
+  // click a node: if in overview, fly to its cluster; else open native-size view
+  var lb=document.createElement('div');lb.className='lb';lb.innerHTML='<img alt="">';document.body.appendChild(lb);
+  lb.addEventListener('click',function(){lb.classList.remove('on')});
+  function clusterOf(n){var x=parseFloat(n.style.left),y=parseFloat(n.style.top);if(y>1000&&x<1700)return'drawings';if(x>=1380)return'renders';return'context'}
+  nodes.forEach(function(n){n.addEventListener('click',function(){
+    if(document.body.classList.contains('editing'))return;var k=clusterOf(n);
+    if(cur!==k){go(k);return}
+    if(n.hasAttribute('data-nolb'))return;
+    var im=n.querySelector('img');if(im){lb.firstChild.src=im.src;lb.classList.add('on')}
+  })});
+  addEventListener('keydown',function(e){
+    if(e.key==='Escape'){lb.classList.remove('on')}
+    if(document.body.classList.contains('editing'))return;var i=order.indexOf(cur);
+    if(e.key==='ArrowRight'||e.key==='ArrowDown')go(order[Math.min(order.length-1,i+1)]);
+    if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(order[Math.max(0,i-1)]);
+  });
+  // wheel steps between regions
+  var lock=0;
+  addEventListener('wheel',function(e){
+    if(innerWidth<=600||lb.classList.contains('on')||document.body.classList.contains('editing'))return;e.preventDefault();
+    var t=Date.now();if(t-lock<1300||Math.abs(e.deltaY)<8)return;lock=t;
+    var i=order.indexOf(cur);go(order[Math.max(0,Math.min(order.length-1,i+(e.deltaY>0?1:-1)))]);
+  },{passive:false});
+  // touch swipe not needed on desktop; depth drift from mouse
+  var tx=0,ty=0,cx=0,cy=0;
+  addEventListener('mousemove',function(e){tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5});
+  (function f(){cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;
+    if(innerWidth>600)rig.style.transform='rotateY('+(cx*9)+'deg) rotateX('+(-cy*6)+'deg)';
+    requestAnimationFrame(f)})();
+
+  // ---- EDIT MODE ----
+  (function(){
+    var body=document.body,sel=null,zr=document.getElementById('z'),sl=document.getElementById('sel'),btn=document.getElementById('editbtn');
+    var rh=document.createElement('i');rh.className='rh';
+    function setSel(n){if(sel)sel.classList.remove('sel');sel=n;if(!n){sl.textContent='Nothing selected';return}
+      n.classList.add('sel');n.appendChild(rh);
+      var nm=(n.querySelector('img')&&n.querySelector('img').alt)||n.textContent.trim().slice(0,28)||'Item';
+      sl.textContent=nm;zr.value=+(n.dataset.z||n.style.getPropertyValue('--z')||0)}
+    function persist(){var o={};all.forEach(function(n){o[n.dataset.id]={l:Math.round(parseFloat(n.style.left)),t:Math.round(parseFloat(n.style.top)),w:Math.round(n.offsetWidth),z:+(n.dataset.z||n.style.getPropertyValue('--z')||0)}});
+      try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}return o}
+    function toggle(on){body.classList.toggle('editing',on);btn.textContent=on?'Editing…':'Edit';if(on){go('all')}else{setSel(null);persist();
+        nodes.forEach(function(n,i){var z=+(n.dataset.z||n.style.getPropertyValue('--z')||0);n.style.transform='translateZ('+z+'px) rotateY('+(((i*37)%7)-3)*.7+'deg)'})}}
+    btn.addEventListener('click',function(){toggle(!body.classList.contains('editing'))});
+    document.getElementById('done').addEventListener('click',function(){toggle(false)});
+    document.getElementById('reset').addEventListener('click',function(){try{localStorage.removeItem(KEY)}catch(e){}location.reload()});
+    zr.addEventListener('input',function(){if(sel){sel.dataset.z=zr.value;sel.style.setProperty('--z',zr.value);persist()}});
+    var drag=null;
+    all.forEach(function(n){n.addEventListener('pointerdown',function(e){
+      if(!body.classList.contains('editing'))return;e.preventDefault();e.stopPropagation();
+      setSel(n);var resize=e.target===rh;
+      drag={n:n,x:e.clientX,y:e.clientY,l:parseFloat(n.style.left),t:parseFloat(n.style.top),w:n.offsetWidth,r:resize};
+      n.setPointerCapture&&n.setPointerCapture(e.pointerId)})});
+    addEventListener('pointermove',function(e){if(!drag)return;var dx=(e.clientX-drag.x)/curS,dy=(e.clientY-drag.y)/curS;
+      if(drag.r){drag.n.style.width=Math.max(60,drag.w+dx)+'px'}else{drag.n.style.left=(drag.l+dx)+'px';drag.n.style.top=(drag.t+dy)+'px'}});
+    addEventListener('pointerup',function(){if(drag){drag=null;persist()}});
+    addEventListener('keydown',function(e){if(!body.classList.contains('editing')||!sel)return;var st=e.shiftKey?10:1,m=true;
+      if(e.key==='ArrowLeft')sel.style.left=(parseFloat(sel.style.left)-st)+'px';else if(e.key==='ArrowRight')sel.style.left=(parseFloat(sel.style.left)+st)+'px';
+      else if(e.key==='ArrowUp')sel.style.top=(parseFloat(sel.style.top)-st)+'px';else if(e.key==='ArrowDown')sel.style.top=(parseFloat(sel.style.top)+st)+'px';else m=false;
+      if(m){e.preventDefault();persist()}});
+    var exp=document.getElementById('exp'),ta=document.getElementById('expta'),msg=document.getElementById('expmsg');
+    document.getElementById('copy').addEventListener('click',function(){
+      var o=persist(),txt=JSON.stringify(o);ta.value=txt;exp.classList.add('on');ta.focus();ta.select();
+      try{navigator.clipboard.writeText(txt).then(function(){msg.textContent='Copied. Paste it to Claude.'},function(){msg.textContent='Select all and copy this text, then send it to Claude.'})}catch(e){msg.textContent='Select all and copy this text, then send it to Claude.'}});
+    document.getElementById('expclose').addEventListener('click',function(){exp.classList.remove('on')});
+  })();
+  addEventListener('resize',function(){go(cur)});
+  [].forEach.call(document.querySelectorAll('a[data-back]'),function(a){a.addEventListener('click',function(ev){if(parent!==window){ev.preventDefault();parent.postMessage({close:true},'*')}})});
+  go('all');
+})();
+</script>
+</body></html>

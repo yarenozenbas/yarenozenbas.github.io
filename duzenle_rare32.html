@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rare Works — Düzenle</title>
+<style>*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:"Inter Tight","Helvetica Neue",Arial,sans-serif;background:#d9d4cb;color:#171313}
+.bar{height:52px;display:flex;align-items:center;gap:10px;padding:0 16px;background:#171313;color:#fff;font-size:12px}
+.bar b{font-weight:500;letter-spacing:.06em;margin-right:6px}.bar span{opacity:.6;font-size:11px;margin-right:auto}
+.bar button,.bar a,.bar select{all:unset;box-sizing:border-box;cursor:pointer;padding:8px 13px;border-radius:8px;background:#2c2627;font-size:12px;color:#fff}.bar button:hover,.bar a:hover{background:#b16e77}
+.bar select{padding-right:8px}
+.wrap{height:calc(100% - 52px);display:grid;place-items:center;overflow:auto}
+iframe{border:0;background:#efe9df;box-shadow:0 20px 60px -20px rgba(0,0,0,.4);width:100%;height:100%}
+.toast{position:fixed;right:16px;bottom:16px;background:#171313;color:#fff;padding:10px 14px;border-radius:8px;font-size:12px;opacity:0;transition:opacity .3s;pointer-events:none}.toast.on{opacity:1}
+#bx{position:fixed;inset:0;background:rgba(23,19,19,.45);display:none;place-items:center;z-index:99}#bx.on{display:grid}#bx .in{background:#fff;border-radius:12px;padding:18px;width:min(420px,92vw)}#bx p{font-size:12px;margin:6px 0 10px;color:#5a504f}#bx textarea{width:100%;height:190px;font:11px/1.4 ui-monospace,monospace;border:1px solid #ddd;border-radius:8px;padding:8px}#bx .r{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}#bx .r button{all:unset;cursor:pointer;padding:8px 13px;border-radius:8px;background:#2c2627;color:#fff;font-size:12px}#bx .r button#bk{background:#b16e77}</style></head><body>
+<div class="bar"><b>RARE WORKS 31 · DÜZENLE</b><span>Kutuyu sürükle = taşı · kenar/köşeden çek = boyutla · ✕ = sil. Değişiklikler bu tarayıcıda otomatik tutulur. Sitede kalıcı olması için «Kaydet» → bana yapıştır.</span>
+<select id="sz"><option value="">Tam ekran</option><option value="1440x900">1440 × 900</option><option value="1280x720">1280 × 720</option><option value="1920x1080">1920 × 1080</option></select>
+<button id="cp" style="background:#b16e77">Kaydet</button><button id="gb">Silinenleri geri getir</button><button id="rs">Sıfırla</button><a href="rare32.html" target="_blank">Sayfayı aç</a></div>
+<div class="wrap"><iframe id="fr" src="rare32.html?edit=1&v=2"></iframe></div><div class="toast" id="t"></div><div id="bx"><div class="in"><b>Düzen kaydedildi</b><p>Bu metni kopyalayıp bana yapıştır, siteye kalıcı işleyeyim.</p><textarea id="ta" readonly></textarea><div class="r"><button id="bk">Kopyala</button><button id="bc">Kapat</button></div></div></div>
+<script>var fr=document.getElementById('fr'),t=document.getElementById('t');function toast(m){t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},2200)}
+document.getElementById('sz').onchange=function(e){var v=e.target.value;if(!v){fr.style.width='100%';fr.style.height='100%';return}var a=v.split('x');fr.style.width=a[0]+'px';fr.style.height=a[1]+'px'};
+document.getElementById('gb').onclick=function(){fr.contentWindow.__rl.restore()};
+document.getElementById('rs').onclick=function(){if(confirm('Tüm yerleşim ilk haline dönsün mü?')){fr.contentWindow.__rl.reset();toast('Sıfırlandı')}};
+document.getElementById('cp').onclick=function(){var j;try{fr.contentWindow.__rl.save();j=fr.contentWindow.__rl.json()}catch(e){toast('Hata: '+e.message);return}
+var bx=document.getElementById('bx'),ta=document.getElementById('ta');ta.value=j;bx.classList.add('on');ta.focus();ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+if(!ok&&navigator.clipboard){navigator.clipboard.writeText(j).then(function(){toast('Kopyalandı')}).catch(function(){})}else if(ok)toast('Kaydedildi ve kopyalandı')};
+document.getElementById('bc').onclick=function(){document.getElementById('bx').classList.remove('on')};
+document.getElementById('bk').onclick=function(){var ta=document.getElementById('ta');ta.select();try{document.execCommand('copy');toast('Kopyalandı')}catch(e){toast('Metni seçip kopyala')}};
+</script></body></html>
