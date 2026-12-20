@@ -23,7 +23,7 @@ body{background:#fff;color:#171313;font-family:"Inter Tight","Helvetica Neue",Ar
 <div class="hint">Drag: rotate &nbsp;·&nbsp; Scroll: zoom &nbsp;·&nbsp; Right-drag: pan</div>
 <div class="ld" id="ld">Loading…</div>
 <script type="module">
-import {createViewer} from "./mk.js?v=1206b";
+import {createViewer} from "./mk.js?v=1220b";
 var m=+(new URLSearchParams(location.search).get('m')||3);
 var T={3:['Exhibition clusters','Three time capsules.'],0:['Reading room','The library hall.'],1:['Drawing Studio','The design area: where the collection is drawn.'],2:['Pop-Up Store','The community area: young brands under the arches.'],4:['Design Studio','The design studio on the ground floor.']};
 var fr=new URLSearchParams(location.search).get('from');if(fr&&/^[a-z0-9_]+\.html$/.test(fr))document.getElementById('bk').href=fr;
