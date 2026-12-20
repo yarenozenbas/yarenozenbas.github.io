@@ -278,7 +278,7 @@ var ovs=[];E.forEach(function(e){var el=document.querySelector(e[0]);if(!el)retu
  var up=function(){if(!mode)return;mode=null;o.classList.remove('a');save()};o.addEventListener('pointerup',up);o.addEventListener('pointercancel',up)});
 (function f(){ovs.forEach(function(p){var r=box(p[0]),s=p[1].style;s.left=r.left+'px';s.top=r.top+'px';s.width=r.width+'px';s.height=r.height+'px'});requestAnimationFrame(f)})();
 })();</script>
-<script type="module">import {createViewer} from "./mk.js?v=1206b";window.__mk=createViewer;</script>
+<script type="module">import {createViewer} from "./mk.js?v=1220";window.__mk=createViewer;</script>
 
 <canvas id="clk3" style="position:fixed;left:3vw;top:23vh;width:6vw;min-width:76px;aspect-ratio:1;pointer-events:none;z-index:3;display:none"></canvas>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
