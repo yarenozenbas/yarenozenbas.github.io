@@ -371,4 +371,4 @@ var fm=document.createElement('div');fm.className='fm';document.body.appendChild
 function openFur(k){var d=FUR[k];fm.innerHTML='<div class="x">Close ✕</div><div class="in"><div><div class="lab">'+d.s+'</div><h3>'+d.t+'</h3><p>'+d.p+'</p></div><div class="im">'+d.i.map(function(u){return '<img src="'+u+'" alt="">'}).join('')+'</div></div>';fm.classList.add('on');fm.scrollTop=0;
  fm.querySelector('.x').onclick=function(){fm.classList.remove('on')};
  fm.querySelectorAll('.im img').forEach(function(im,n){im.onclick=function(){LBI=d.i.map(function(u){return [u,d.t]});LBg=k==='mon'?'m':'u';showLB(n)}})}
-addEventListener('keydown',function(e){if(e.key==='Escape'&&fm.classList.contains('on')&&!document.querySelector('.lb.on'))fm.classList.remove('on')});</script><script src="narr.js?v=1" data-p="shoreline"></script></body></html>
+addEventListener('keydown',function(e){if(e.key==='Escape'&&fm.classList.contains('on')&&!document.querySelector('.lb.on'))fm.classList.remove('on')});</script><script src="narr.js?v=2" data-p="shoreline"></script></body></html>

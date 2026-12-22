@@ -43,29 +43,30 @@
     var v = pickVoice();
     if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = "en-GB"; }
     u.rate = 0.95; u.pitch = 1;
-    u.onstart = function () { started = true; speaking = true; paint(); };
+    u.onstart = function () { started = true; speaking = true; finish(); paint(); };
     u.onend = u.onerror = function () { speaking = false; paint(); };
     S.speak(u);
   }
 
   btn.addEventListener("click", function (e) {
     e.stopPropagation();
-    if (speaking) { setMuted(true); S.cancel(); speaking = false; started = true; }
+    if (speaking) { setMuted(true); S.cancel(); speaking = false; started = true; finish(); }
     else { setMuted(false); started = true; speak(); }
     paint();
   });
 
-  function kick() {
-    if (started || isMuted()) return;
+  var done = false, lastTry = 0;
+  var EV = ["click", "touchend", "pointerup", "keydown"];
+  function onTap(e) {
+    if (e && e.target && btn.contains(e.target)) return;
+    if (done || speaking || isMuted()) return;
+    var now = Date.now(); if (now - lastTry < 400) return; lastTry = now;
     started = true;
+    try { S.resume(); } catch (x) {}
     speak();
   }
-  function onFirst(e) {
-    if (e && e.target && btn.contains(e.target)) return;
-    ["pointerdown", "touchstart", "keydown", "click"].forEach(function (t) { document.removeEventListener(t, onFirst, true); });
-    kick();
-  }
-  ["pointerdown", "touchstart", "keydown", "click"].forEach(function (t) { document.addEventListener(t, onFirst, true); });
+  EV.forEach(function (t) { document.addEventListener(t, onTap, true); });
+  function finish() { done = true; EV.forEach(function (t) { document.removeEventListener(t, onTap, true); }); }
 
   function init() {
     document.body.appendChild(btn);
@@ -76,7 +77,7 @@
       var u = new SpeechSynthesisUtterance(text), v = pickVoice();
       if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = "en-GB"; }
       u.rate = 0.95;
-      u.onstart = function () { started = true; speaking = true; paint(); };
+      u.onstart = function () { started = true; speaking = true; finish(); paint(); };
       u.onend = function () { speaking = false; paint(); };
       u.onerror = function () { /* not allowed yet: wait for the first tap */ };
       try { S.speak(u); } catch (e) {}
