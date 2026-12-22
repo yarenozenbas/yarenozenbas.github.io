@@ -31,7 +31,7 @@
   var btn = document.createElement("button");
   btn.type = "button";
   btn.setAttribute("aria-label", "Sound");
-  btn.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:400;width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.94);box-shadow:0 6px 18px -8px rgba(40,20,25,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;color:#8a5a62;-webkit-tap-highlight-color:transparent";
+  btn.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:70;width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.94);box-shadow:0 6px 18px -8px rgba(40,20,25,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;color:#8a5a62;-webkit-tap-highlight-color:transparent";
   var ON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
   var OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
   function paint() { btn.innerHTML = (speaking || (!started && !isMuted())) ? ON : OFF; }

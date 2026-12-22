@@ -20,7 +20,7 @@ body{background:#fff;color:#171313;font-family:"Inter Tight","Helvetica Neue",Ar
 <div id="v"></div>
 <div class="top"><b id="t" lang="en"></b><span id="d"></span></div>
 <a class="back" id="bk" href="rare31.html">&larr; Back</a>
-<div class="hint">Drag: rotate &nbsp;·&nbsp; Scroll: zoom &nbsp;·&nbsp; Right-drag: pan</div>
+<div class="hint" id="hint">Drag: rotate &nbsp;·&nbsp; Scroll: zoom &nbsp;·&nbsp; Right-drag: pan</div><script>if(matchMedia("(pointer:coarse)").matches)document.getElementById("hint").innerHTML="Drag: rotate &nbsp;·&nbsp; Pinch: zoom &nbsp;·&nbsp; Two fingers: pan"</script>
 <div class="ld" id="ld">Loading…</div>
 <script type="module">
 import {createViewer} from "./mk.js?v=1220c";
