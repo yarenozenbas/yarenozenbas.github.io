@@ -235,18 +235,9 @@ function set(i){cur=Math.max(0,Math.min(C.length-1,i));els.forEach(function(e,k)
 set(0);
 var wl=0;fh.addEventListener('wheel',function(e){var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,t=performance.now();if(t-wl<260||Math.abs(d)<6)return;wl=t;set(cur+(d>0?1:-1))},{passive:true});
 });</script>
-<div class="cfm" id="cfm"><div class="mh"><b>Concept film</b><span>The idea of the project, told in motion.</span></div><div class="bx"><video poster="a/rare_reading.jpg" src="/_blob/13e38c7370ab1666f1507872c0350e0f" muted loop playsinline autoplay preload="auto"></video><span class="pl">Sound on ♪</span></div></div>
+<div class="cfm" id="cfm"><div class="mh"><b>Concept film</b><span>The idea of the project, told in motion.</span></div><div class="bx"><video poster="a/rare_reading.jpg" src="/_blob/13e38c7370ab1666f1507872c0350e0f" muted loop playsinline autoplay preload="auto"></video></div></div>
 <script>addEventListener('DOMContentLoaded',function(){var c=document.getElementById('cfm'),v=c.querySelector('video'),pl=c.querySelector('.pl'),md=document.getElementById('md'),want=false,vis=true;
-var au=new Audio('a/r31_pad.mp3');au.loop=true;au.volume=.55;au.preload='none';v.muted=true;
-function lab(){pl.textContent=au.paused?'Sound off ♪':'Sound on ♪'}
-function go(){if(want&&vis&&au.paused){var p=au.play();if(p&&p.catch)p.catch(function(){});}lab()}
-function stop(){au.pause();lab()}
-au.addEventListener('play',lab);au.addEventListener('pause',lab);
-lab();
-['pointerdown','keydown','wheel','touchstart'].forEach(function(ev){addEventListener(ev,function f(){if(want)go();if(!au.paused)removeEventListener(ev,f,true)},true)});
-pl.addEventListener('click',function(e){e.stopPropagation();if(au.paused){want=true;go()}else{want=false;stop()}});
-if('IntersectionObserver' in window)new IntersectionObserver(function(en){vis=en[0].isIntersecting;if(vis)go();else stop()}).observe(c);
-document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else go()});
+v.muted=true;
 c.addEventListener('click',function(){md.querySelector('.mm').innerHTML='<video src="/_blob/13e38c7370ab1666f1507872c0350e0f" controls autoplay loop muted playsinline></video>';md.querySelector('.t').innerHTML='<b>Concept film</b><span>The idea of the project, told in motion.</span>';md.classList.add('on')});
 new MutationObserver(function(){if(!md.classList.contains('on'))md.querySelector('.mm').innerHTML=''}).observe(md,{attributes:true,attributeFilter:['class']})});</script>
 <div class="mq a" data-i="3"><div class="mh"><b>Exhibition clusters</b><span>Three time capsules.</span><a class="mag" aria-label="Yakından incele" title="Yakından incele" href="inceleme.html?m=3"><svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4.6"/><path d="M10 10l4.4 4.4"/></svg></a></div></div>
